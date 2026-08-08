@@ -1,0 +1,58 @@
+// Breathing exercises use `pattern`: array of {phase, seconds}
+export type BreathPhase = { phase: "Inhale" | "Hold" | "Exhale"; seconds: number };
+
+export const EXERCISES = [
+  { slug: "cognitive-restructuring", title: "Cognitive Restructuring", time: "10 min", difficulty: "Medium", tint: "lavender",
+    description: "Identify a stuck thought, weigh the evidence, and craft a kinder alternative.",
+    steps: ["Name the situation and the feeling.", "Catch the automatic thought.", "List evidence for and against.", "Write a balanced, kinder thought.", "Notice the feeling now."] },
+  { slug: "behavioral-activation", title: "Behavioral Activation", time: "5 min", difficulty: "Easy", tint: "sage",
+    description: "Pick one small action that matches your values, even when motivation is low.",
+    steps: ["Notice what you're avoiding.", "Pick one 5-minute action aligned with your values.", "Do it.", "Record how you feel after."] },
+  { slug: "gratitude", title: "Gratitude Practice", time: "3 min", difficulty: "Easy", tint: "sunrise",
+    description: "Anchor your attention on three specific things you're grateful for right now.",
+    steps: ["Take three slow breaths.", "Write three specific things you're grateful for today.", "For each, note why it matters."] },
+  { slug: "grounding-5-4-3-2-1", title: "5-4-3-2-1 Grounding", time: "3 min", difficulty: "Easy", tint: "sky",
+    description: "Return to your senses when anxious thoughts pull you away.",
+    steps: ["Name 5 things you can see.", "4 things you can touch.", "3 things you can hear.", "2 things you can smell.", "1 thing you can taste."] },
+  { slug: "box-breathing", title: "Box Breathing", time: "4 min", difficulty: "Easy", tint: "sky",
+    description: "A steady 4-4-4-4 breath pattern to soothe the nervous system.",
+    steps: ["Inhale for 4 seconds.", "Hold for 4 seconds.", "Exhale for 4 seconds.", "Hold for 4 seconds.", "Repeat 4–8 rounds."],
+    pattern: [
+      { phase: "Inhale", seconds: 4 },
+      { phase: "Hold", seconds: 4 },
+      { phase: "Exhale", seconds: 4 },
+      { phase: "Hold", seconds: 4 },
+    ] as BreathPhase[] },
+  { slug: "4-7-8-breathing", title: "4-7-8 Breathing", time: "4 min", difficulty: "Easy", tint: "sky",
+    description: "A longer exhale to activate the parasympathetic nervous system.",
+    steps: ["Inhale through the nose for 4 seconds.", "Hold for 7 seconds.", "Exhale through the mouth for 8 seconds.", "Repeat 4 rounds."],
+    pattern: [
+      { phase: "Inhale", seconds: 4 },
+      { phase: "Hold", seconds: 7 },
+      { phase: "Exhale", seconds: 8 },
+    ] as BreathPhase[] },
+  { slug: "calm-breathing", title: "Calm Breathing", time: "5 min", difficulty: "Easy", tint: "sky",
+    description: "A simple in-for-4, out-for-6 rhythm you can do anywhere.",
+    steps: ["Inhale slowly through the nose for 4 seconds.", "Exhale gently through the mouth for 6 seconds.", "Continue for 2–5 minutes."],
+    pattern: [
+      { phase: "Inhale", seconds: 4 },
+      { phase: "Exhale", seconds: 6 },
+    ] as BreathPhase[] },
+  { slug: "self-compassion", title: "Self-Compassion Break", time: "5 min", difficulty: "Easy", tint: "lavender",
+    description: "Meet your suffering with the kindness you'd offer a dear friend.",
+    steps: ["Acknowledge: 'This is a moment of suffering.'", "Remember: 'Suffering is part of life.'", "Offer: 'May I be kind to myself.'"] },
+  { slug: "worry-scheduling", title: "Worry Scheduling", time: "10 min", difficulty: "Medium", tint: "sage",
+    description: "Contain worry to a single window so the rest of your day can breathe.",
+    steps: ["Pick a 15-minute worry window today.", "When worries arise, note them and set aside.", "During the window, review the list.", "Cross out what's out of your control."] },
+  { slug: "problem-solving", title: "Problem-Solving", time: "12 min", difficulty: "Medium", tint: "sunrise",
+    description: "Turn overwhelm into a small, concrete next step.",
+    steps: ["Define the problem clearly.", "Brainstorm 5 possible responses.", "Weigh pros/cons.", "Pick one and schedule it."] },
+  { slug: "muscle-relaxation", title: "Progressive Muscle Relaxation", time: "8 min", difficulty: "Easy", tint: "sage",
+    description: "Systematically release tension held in the body.",
+    steps: ["Sit or lie down.", "Tense feet 5s, release.", "Move up: legs, abs, hands, arms, shoulders, face.", "Rest, notice softness."] },
+  { slug: "values-check", title: "Values Check-in", time: "6 min", difficulty: "Medium", tint: "lavender",
+    description: "Reconnect to what actually matters to you.",
+    steps: ["List your top 3 values.", "Score today (1–10) on each.", "Pick one small action to align tomorrow."] },
+] as const;
+
+export type Exercise = typeof EXERCISES[number];
