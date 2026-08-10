@@ -1,7 +1,5 @@
+import { chatJson } from "@/ai/gateway";
 import { MEMORY_CATEGORIES, type ExtractedMemory, type MemoryCategory } from "./types";
-
-const EXTRACT_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const EXTRACT_MODEL = "google/gemini-2.5-flash";
 
 const SYSTEM = `You extract long-term memories from a user's message to a CBT companion.
 Return ONLY JSON of shape: {"memories":[{"category":"...","content":"...","importance":1-5}]}
@@ -44,8 +42,6 @@ export async function extractMemoriesFromMessage(
   userMessage: string,
   recentContext: string[] = [],
 ): Promise<ExtractedMemory[]> {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) return [];
   const trimmed = userMessage.trim();
   if (trimmed.length < 12) return [];
 
@@ -53,33 +49,14 @@ export async function extractMemoriesFromMessage(
     ? `Recent conversation (for context, do not extract from):\n${recentContext.slice(-4).join("\n")}\n\n`
     : "";
 
-  const res = await fetch(EXTRACT_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${key}`,
-    },
-    body: JSON.stringify({
-      model: EXTRACT_MODEL,
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: SYSTEM },
-        { role: "user", content: `${contextBlock}Latest user message:\n${trimmed}` },
-      ],
-    }),
-  });
-  if (!res.ok) return [];
+  const parsed = await chatJson<{ memories?: RawExtracted[] }>(
+    [
+      { role: "system", content: SYSTEM },
+      { role: "user", content: `${contextBlock}Latest user message:\n${trimmed}` },
+    ],
+    { temperature: 0.1 },
+  );
+  if (!parsed) return [];
 
-  try {
-    const json = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const raw = json.choices?.[0]?.message?.content;
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as { memories?: RawExtracted[] };
-    return coerce(parsed.memories ?? []);
-  } catch {
-    return [];
-  }
+  return coerce(parsed.memories ?? []);
 }

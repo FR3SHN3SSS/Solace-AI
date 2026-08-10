@@ -24,7 +24,10 @@ export const computePredictions = createServerFn({ method: "POST" })
 export const listPredictionSnapshots = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { limit?: number } | undefined) =>
-    z.object({ limit: z.number().int().min(1).max(200).optional() }).partial().parse(d ?? {}),
+    z
+      .object({ limit: z.number().int().min(1).max(200).optional() })
+      .partial()
+      .parse(d ?? {}),
   )
   .handler(async ({ context, data }) =>
     predictionService.recentSnapshots(context.supabase, context.userId, data.limit ?? 50),

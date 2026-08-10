@@ -1,6 +1,18 @@
 import { createFileRoute, Outlet, redirect, Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { HeartHandshake, LayoutDashboard, MessageCircleHeart, LineChart, BookOpen, Brain, Sparkles, ListChecks, Settings as SettingsIcon, LogOut, TrendingUp } from "lucide-react";
+import {
+  HeartHandshake,
+  LayoutDashboard,
+  MessageCircleHeart,
+  LineChart,
+  BookOpen,
+  Brain,
+  Sparkles,
+  ListChecks,
+  Settings as SettingsIcon,
+  LogOut,
+  TrendingUp,
+} from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -9,7 +21,11 @@ export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
-    const { data: profile } = await supabase.from("profiles").select("onboarded").eq("id", data.user.id).maybeSingle();
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("onboarded")
+      .eq("id", data.user.id)
+      .maybeSingle();
     if (!profile?.onboarded) throw redirect({ to: "/onboarding" });
     return { user: data.user };
   },
@@ -52,26 +68,40 @@ function AuthedLayout() {
           </Link>
           <nav className="space-y-1">
             {nav.map((n) => (
-              <Link key={n.to} to={n.to}
+              <Link
+                key={n.to}
+                to={n.to}
                 activeProps={{ className: "bg-primary/10 text-primary" }}
-                className="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+                className="flex items-center gap-3 rounded-2xl px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
                 <n.icon className="h-4 w-4" /> {n.label}
               </Link>
             ))}
           </nav>
-          <button onClick={handleSignOut} className="mt-6 flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+          <button
+            onClick={handleSignOut}
+            className="mt-6 flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
             <LogOut className="h-4 w-4" /> Sign out
           </button>
         </aside>
 
         <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 px-2 py-2 backdrop-blur lg:hidden">
           <nav className="mx-auto flex max-w-lg items-center justify-between gap-1">
-            {nav.filter(n => ["/dashboard", "/coach", "/mood", "/journal", "/settings"].includes(n.to)).map((n) => (
-              <Link key={n.to} to={n.to} activeProps={{ className: "text-primary" }}
-                className="flex flex-1 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] text-muted-foreground">
-                <n.icon className="h-5 w-5" /> {n.label}
-              </Link>
-            ))}
+            {nav
+              .filter((n) =>
+                ["/dashboard", "/coach", "/mood", "/journal", "/settings"].includes(n.to),
+              )
+              .map((n) => (
+                <Link
+                  key={n.to}
+                  to={n.to}
+                  activeProps={{ className: "text-primary" }}
+                  className="flex flex-1 flex-col items-center gap-0.5 rounded-xl px-2 py-1.5 text-[10px] text-muted-foreground"
+                >
+                  <n.icon className="h-5 w-5" /> {n.label}
+                </Link>
+              ))}
           </nav>
         </div>
 

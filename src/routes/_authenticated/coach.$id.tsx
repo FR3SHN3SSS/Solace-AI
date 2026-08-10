@@ -61,15 +61,35 @@ function CoachThread() {
     // optimistic: clear input immediately
     setInput("");
     // add optimistic user message
-    qc.setQueryData<Array<{ id: string; role: string; content: string; created_at: string }>>(["messages", id], (prev) =>
-      [...(prev ?? []), { id: "temp-" + Date.now(), role: "user", content: text, created_at: new Date().toISOString() }]);
+    qc.setQueryData<Array<{ id: string; role: string; content: string; created_at: string }>>(
+      ["messages", id],
+      (prev) => [
+        ...(prev ?? []),
+        {
+          id: "temp-" + Date.now(),
+          role: "user",
+          content: text,
+          created_at: new Date().toISOString(),
+        },
+      ],
+    );
     send.mutate(text);
   }
 
   function sendPrompt(text: string) {
     if (!text.trim()) return;
-    qc.setQueryData<Array<{ id: string; role: string; content: string; created_at: string }>>(["messages", id], (prev) =>
-      [...(prev ?? []), { id: "temp-" + Date.now(), role: "user", content: text, created_at: new Date().toISOString() }]);
+    qc.setQueryData<Array<{ id: string; role: string; content: string; created_at: string }>>(
+      ["messages", id],
+      (prev) => [
+        ...(prev ?? []),
+        {
+          id: "temp-" + Date.now(),
+          role: "user",
+          content: text,
+          created_at: new Date().toISOString(),
+        },
+      ],
+    );
     send.mutate(text);
   }
 
@@ -91,12 +111,16 @@ function CoachThread() {
     <div className="flex h-[calc(100vh-8rem)] flex-col">
       <header className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Link to="/coach" className="rounded-full p-2 hover:bg-muted"><ArrowLeft className="h-4 w-4" /></Link>
+          <Link to="/coach" className="rounded-full p-2 hover:bg-muted">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
           <h1 className="font-display text-xl">Session with Solace</h1>
         </div>
         {!isEmpty && (
           <button
-            onClick={() => { if (confirm("Clear all messages in this conversation?")) clear.mutate(); }}
+            onClick={() => {
+              if (confirm("Clear all messages in this conversation?")) clear.mutate();
+            }}
             disabled={clear.isPending}
             className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted"
           >
@@ -110,7 +134,11 @@ function CoachThread() {
           <ShieldAlert className="h-5 w-5 shrink-0 text-destructive" />
           <div>
             <p className="font-semibold">You matter, and support is available.</p>
-            <p className="mt-1 text-muted-foreground">If you're in crisis, please reach out: 988 (US), Samaritans 116 123 (UK/EU), or your local emergency services. Consider contacting a trusted person or professional right now.</p>
+            <p className="mt-1 text-muted-foreground">
+              If you're in crisis, please reach out: 988 (US), Samaritans 116 123 (UK/EU), or your
+              local emergency services. Consider contacting a trusted person or professional right
+              now.
+            </p>
           </div>
         </div>
       )}
@@ -120,7 +148,9 @@ function CoachThread() {
           <div className="flex h-full items-center justify-center">
             <div className="w-full max-w-md text-center">
               <p className="font-display text-2xl">I'm here with you.</p>
-              <p className="mt-2 text-sm text-muted-foreground">Share what's on your mind, or try one of these:</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Share what's on your mind, or try one of these:
+              </p>
               <div className="mt-4 flex flex-col gap-2">
                 {SUGGESTED_PROMPTS.map((p) => (
                   <button
@@ -137,7 +167,10 @@ function CoachThread() {
         )}
         <div className="space-y-4">
           {(messages ?? []).map((m) => (
-            <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div
+              key={m.id}
+              className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+            >
               {m.role === "user" ? (
                 <div className="max-w-[80%] rounded-3xl rounded-br-md bg-primary px-4 py-3 text-primary-foreground">
                   <p className="whitespace-pre-wrap text-sm">{m.content}</p>
@@ -163,13 +196,21 @@ function CoachThread() {
           ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              submit();
+            }
+          }}
           placeholder="What's on your mind?"
           rows={1}
           className="max-h-40 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
         />
-        <button onClick={submit} disabled={send.isPending || !input.trim()}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50">
+        <button
+          onClick={submit}
+          disabled={send.isPending || !input.trim()}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
+        >
           <Send className="h-4 w-4" />
         </button>
       </div>

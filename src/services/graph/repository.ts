@@ -26,9 +26,18 @@ export const graphRepository = {
       message_id: ctx.messageId ?? null,
       occurred_at: node.occurred_at ?? ctx.occurredAt ?? new Date().toISOString(),
     };
-    const { data, error } = await (supabase.from("eg_nodes" as never) as unknown as {
-      insert: (r: unknown) => { select: (s: string) => { single: () => Promise<{ data: { id: string } | null; error: { message: string } | null }> } };
-    })
+    const { data, error } = await (
+      supabase.from("eg_nodes" as never) as unknown as {
+        insert: (r: unknown) => {
+          select: (s: string) => {
+            single: () => Promise<{
+              data: { id: string } | null;
+              error: { message: string } | null;
+            }>;
+          };
+        };
+      }
+    )
       .insert(row)
       .select("id")
       .single();
@@ -54,9 +63,11 @@ export const graphRepository = {
       message_id: ctx.messageId ?? null,
       occurred_at: ctx.occurredAt ?? new Date().toISOString(),
     };
-    const { error } = await (supabase.from("eg_edges" as never) as unknown as {
-      insert: (r: unknown) => Promise<{ error: { message: string } | null }>;
-    }).insert(row);
+    const { error } = await (
+      supabase.from("eg_edges" as never) as unknown as {
+        insert: (r: unknown) => Promise<{ error: { message: string } | null }>;
+      }
+    ).insert(row);
     if (error) throw new Error(error.message);
   },
 
@@ -99,7 +110,9 @@ export const graphRepository = {
   ) {
     let q = supabase
       .from("eg_nodes" as never)
-      .select("id, type, label, normalized_label, intensity, valence, properties, occurred_at, conversation_id")
+      .select(
+        "id, type, label, normalized_label, intensity, valence, properties, occurred_at, conversation_id",
+      )
       .eq("user_id", userId)
       .order("occurred_at", { ascending: false })
       .limit(opts.limit ?? 100);
@@ -117,7 +130,9 @@ export const graphRepository = {
   ) {
     let q = supabase
       .from("eg_edges" as never)
-      .select("id, source_id, target_id, relation, weight, recovery_minutes, properties, occurred_at")
+      .select(
+        "id, source_id, target_id, relation, weight, recovery_minutes, properties, occurred_at",
+      )
       .eq("user_id", userId)
       .order("occurred_at", { ascending: false })
       .limit(opts.limit ?? 200);
@@ -130,23 +145,42 @@ export const graphRepository = {
 
   async topNodes(supabase: SB, userId: string, type: EgNodeType, sinceDays = 90, limit = 10) {
     const since = new Date(Date.now() - sinceDays * 86400_000).toISOString();
-    const { data, error } = await supabase.rpc("eg_top_nodes" as never, {
-      p_user_id: userId,
-      p_type: type,
-      p_since: since,
-      p_limit: limit,
-    } as never);
+    const { data, error } = await supabase.rpc(
+      "eg_top_nodes" as never,
+      {
+        p_user_id: userId,
+        p_type: type,
+        p_since: since,
+        p_limit: limit,
+      } as never,
+    );
     if (error) throw new Error(error.message);
-    return (data as unknown as Array<{ normalized_label: string; occurrences: number; avg_intensity: number | null; last_seen: string }>) ?? [];
+    return (
+      (data as unknown as Array<{
+        normalized_label: string;
+        occurrences: number;
+        avg_intensity: number | null;
+        last_seen: string;
+      }>) ?? []
+    );
   },
 
   async avgRecovery(supabase: SB, userId: string, sinceDays = 90) {
     const since = new Date(Date.now() - sinceDays * 86400_000).toISOString();
-    const { data, error } = await supabase.rpc("eg_avg_recovery" as never, {
-      p_user_id: userId,
-      p_since: since,
-    } as never);
+    const { data, error } = await supabase.rpc(
+      "eg_avg_recovery" as never,
+      {
+        p_user_id: userId,
+        p_since: since,
+      } as never,
+    );
     if (error) throw new Error(error.message);
-    return (data as unknown as Array<{ intervention_label: string; sessions: number; avg_recovery_minutes: number | null }>) ?? [];
+    return (
+      (data as unknown as Array<{
+        intervention_label: string;
+        sessions: number;
+        avg_recovery_minutes: number | null;
+      }>) ?? []
+    );
   },
 };

@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import type { BreathPhase } from "@/lib/exercises";
 
-export function BreathingPlayer({ pattern, totalRounds = 6 }: { pattern: BreathPhase[]; totalRounds?: number }) {
+export function BreathingPlayer({
+  pattern,
+  totalRounds = 6,
+}: {
+  pattern: BreathPhase[];
+  totalRounds?: number;
+}) {
   const [running, setRunning] = useState(true);
   const [round, setRound] = useState(1);
   const [phaseIdx, setPhaseIdx] = useState(0);
@@ -26,17 +32,26 @@ export function BreathingPlayer({ pattern, totalRounds = 6 }: { pattern: BreathP
         return next;
       });
     }, 100);
-    return () => { if (tick.current) clearInterval(tick.current); };
+    return () => {
+      if (tick.current) clearInterval(tick.current);
+    };
   }, [running, phaseIdx, phase, pattern.length, done]);
 
   function restart() {
-    setPhaseIdx(0); setElapsed(0); setRound(1); setRunning(true);
+    setPhaseIdx(0);
+    setElapsed(0);
+    setRound(1);
+    setRunning(true);
   }
 
   // Scale circle by phase: Inhale 0.6→1, Hold 1, Exhale 1→0.6
   const progress = elapsed / phase.seconds;
-  const scale = phase.phase === "Inhale" ? 0.6 + progress * 0.4
-    : phase.phase === "Exhale" ? 1 - progress * 0.4 : 1;
+  const scale =
+    phase.phase === "Inhale"
+      ? 0.6 + progress * 0.4
+      : phase.phase === "Exhale"
+        ? 1 - progress * 0.4
+        : 1;
   const remaining = Math.max(0, Math.ceil(phase.seconds - elapsed));
 
   return (
@@ -50,7 +65,9 @@ export function BreathingPlayer({ pattern, totalRounds = 6 }: { pattern: BreathP
         <div className="relative text-center">
           <p className="font-display text-2xl">{done ? "Complete" : phase.phase}</p>
           {!done && <p className="mt-1 text-4xl font-semibold tabular-nums">{remaining}</p>}
-          <p className="mt-1 text-xs text-muted-foreground">Round {Math.min(round, totalRounds)} of {totalRounds}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Round {Math.min(round, totalRounds)} of {totalRounds}
+          </p>
         </div>
       </div>
       <div className="flex items-center gap-3">

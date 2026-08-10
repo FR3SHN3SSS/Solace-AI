@@ -26,9 +26,13 @@ export class AiGatewayError extends Error {
 }
 
 function friendlyError(status: number, text: string): Error {
-  if (status === 429) return new AiGatewayError("Rate limit reached. Please try again in a moment.", status);
+  if (status === 429)
+    return new AiGatewayError("Rate limit reached. Please try again in a moment.", status);
   if (status === 403)
-    return new AiGatewayError("AI request was rejected. Check your Gemini API key and quota.", status);
+    return new AiGatewayError(
+      "AI request was rejected. Check your Gemini API key and quota.",
+      status,
+    );
   return new AiGatewayError(`AI request failed: ${text.slice(0, 200)}`, status);
 }
 
@@ -56,11 +60,16 @@ function toGeminiRequest(messages: ChatMessage[]): {
       systemLines.push(m.content);
       continue;
     }
-    contents.push({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] });
+    contents.push({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    });
   }
   return {
     contents,
-    ...(systemLines.length ? { systemInstruction: { parts: [{ text: systemLines.join("\n\n") }] } } : {}),
+    ...(systemLines.length
+      ? { systemInstruction: { parts: [{ text: systemLines.join("\n\n") }] } }
+      : {}),
   };
 }
 
@@ -109,7 +118,10 @@ export async function chatText(messages: ChatMessage[], opts: ChatOptions = {}):
  * Chat completion returning parsed JSON. Non-fatal: returns null when the
  * gateway is unavailable or the response can't be parsed.
  */
-export async function chatJson<T>(messages: ChatMessage[], opts: ChatOptions = {}): Promise<T | null> {
+export async function chatJson<T>(
+  messages: ChatMessage[],
+  opts: ChatOptions = {},
+): Promise<T | null> {
   try {
     const res = await callGemini(messages, { ...opts, responseFormat: "json_object" });
     if (!res.ok) return null;

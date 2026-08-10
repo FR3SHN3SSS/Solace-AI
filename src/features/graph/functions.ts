@@ -5,8 +5,23 @@ import { graphRepository } from "@/services/graph/repository";
 import { graphService } from "@/services/graph/service";
 import type { EgEdgeRelation, EgNodeType } from "@/services/graph/types";
 
-const NODE_TYPES = ["mood", "trigger", "distortion", "behavior", "intervention", "outcome"] as const;
-const RELATIONS = ["triggered", "led_to", "addressed_by", "resulted_in", "followed_by", "co_occurred", "used_for"] as const;
+const NODE_TYPES = [
+  "mood",
+  "trigger",
+  "distortion",
+  "behavior",
+  "intervention",
+  "outcome",
+] as const;
+const RELATIONS = [
+  "triggered",
+  "led_to",
+  "addressed_by",
+  "resulted_in",
+  "followed_by",
+  "co_occurred",
+  "used_for",
+] as const;
 
 export const listGraphNodes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -20,7 +35,9 @@ export const listGraphNodes = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ context, data }) => {
-    const since = data.sinceDays ? new Date(Date.now() - data.sinceDays * 86400_000).toISOString() : undefined;
+    const since = data.sinceDays
+      ? new Date(Date.now() - data.sinceDays * 86400_000).toISOString()
+      : undefined;
     return graphRepository.listNodes(context.supabase, context.userId, {
       type: data.type,
       since,
@@ -40,7 +57,9 @@ export const listGraphEdges = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ context, data }) => {
-    const since = data.sinceDays ? new Date(Date.now() - data.sinceDays * 86400_000).toISOString() : undefined;
+    const since = data.sinceDays
+      ? new Date(Date.now() - data.sinceDays * 86400_000).toISOString()
+      : undefined;
     return graphRepository.listEdges(context.supabase, context.userId, {
       relation: data.relation,
       since,

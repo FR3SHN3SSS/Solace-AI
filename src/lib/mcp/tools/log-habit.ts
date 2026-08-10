@@ -5,7 +5,8 @@ import { dbError, supabaseForUser, unauthorized } from "../supabase-for-user";
 export default defineTool({
   name: "log_habit",
   title: "Log a habit completion",
-  description: "Mark a habit as completed on a given date (defaults to today) for the signed-in user.",
+  description:
+    "Mark a habit as completed on a given date (defaults to today) for the signed-in user.",
   inputSchema: {
     habit_id: z.string().uuid().describe("Habit ID from list_habits."),
     logged_on: z.string().optional().describe("YYYY-MM-DD; defaults to today."),

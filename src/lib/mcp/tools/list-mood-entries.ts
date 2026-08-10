@@ -5,10 +5,20 @@ import { dbError, supabaseForUser, unauthorized } from "../supabase-for-user";
 export default defineTool({
   name: "list_mood_entries",
   title: "List mood entries",
-  description: "List the signed-in user's recent mood check-ins (mood, energy, sleep, stress 1-10, emotions, notes), newest first.",
+  description:
+    "List the signed-in user's recent mood check-ins (mood, energy, sleep, stress 1-10, emotions, notes), newest first.",
   inputSchema: {
-    limit: z.number().int().min(1).max(100).optional().describe("Max entries to return (default 20)."),
-    since: z.string().optional().describe("Optional ISO date/time; only entries created at or after this are returned."),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .optional()
+      .describe("Max entries to return (default 20)."),
+    since: z
+      .string()
+      .optional()
+      .describe("Optional ISO date/time; only entries created at or after this are returned."),
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ limit, since }, ctx) => {

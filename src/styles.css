@@ -102,20 +102,43 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html, body { min-height: 100%; }
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
+    min-height: 100%;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     background-image:
-      radial-gradient(1200px 600px at 10% -10%, color-mix(in oklab, var(--lavender) 40%, transparent), transparent 60%),
-      radial-gradient(900px 500px at 100% 0%, color-mix(in oklab, var(--sky) 35%, transparent), transparent 60%),
-      radial-gradient(700px 400px at 50% 110%, color-mix(in oklab, var(--sage) 30%, transparent), transparent 60%);
+      radial-gradient(
+        1200px 600px at 10% -10%,
+        color-mix(in oklab, var(--lavender) 40%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        900px 500px at 100% 0%,
+        color-mix(in oklab, var(--sky) 35%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        700px 400px at 50% 110%,
+        color-mix(in oklab, var(--sage) 30%, transparent),
+        transparent 60%
+      );
     background-attachment: fixed;
   }
-  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
 }
 
 @utility glass {

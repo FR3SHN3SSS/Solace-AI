@@ -8,15 +8,15 @@ This supersedes the earlier general-purpose Repository Audit: the categories bel
 
 ### Decisions locked in
 
-| Area | Decision |
-|---|---|
-| Backend/DB | **Keep Supabase Cloud** as-is (existing project `lkwvsqkgaoxchalhctci`, RLS, pgvector). No data migration. |
-| AI provider | **Call Google Gemini directly** (same models: `gemini-2.5-flash` chat, `gemini-embedding-2` embed) — replaces Lovable's proxy, not the models. |
+| Area                   | Decision                                                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Backend/DB             | **Keep Supabase Cloud** as-is (existing project `lkwvsqkgaoxchalhctci`, RLS, pgvector). No data migration.                                       |
+| AI provider            | **Call Google Gemini directly** (same models: `gemini-2.5-flash` chat, `gemini-embedding-2` embed) — replaces Lovable's proxy, not the models.   |
 | Gateway implementation | **Hand-rolled `fetch`** in `ai/gateway.ts` (not the Vercel AI SDK). Remove the unused `ai` / `@ai-sdk/react` / `@ai-sdk/openai-compatible` deps. |
-| Social login | **Supabase native OAuth** (`supabase.auth.signInWithOAuth`) replaces `@lovable.dev/cloud-auth-js`. |
-| MCP server | **Drop entirely** — no external MCP client in active use; removes a whole OAuth-resource-server surface. |
-| Error reporting | **Console-only for now** — delete the Lovable hook, no replacement service. Can add Sentry later without re-touching this migration. |
-| Deployment target | **Not decided yet** — flagged as a non-blocking follow-up (see UNKNOWN). No source changes in this plan depend on it. |
+| Social login           | **Supabase native OAuth** (`supabase.auth.signInWithOAuth`) replaces `@lovable.dev/cloud-auth-js`.                                               |
+| MCP server             | **Drop entirely** — no external MCP client in active use; removes a whole OAuth-resource-server surface.                                         |
+| Error reporting        | **Console-only for now** — delete the Lovable hook, no replacement service. Can add Sentry later without re-touching this migration.             |
+| Deployment target      | **Not decided yet** — flagged as a non-blocking follow-up (see UNKNOWN). No source changes in this plan depend on it.                            |
 
 ---
 
@@ -25,9 +25,9 @@ This supersedes the earlier general-purpose Repository Audit: the categories bel
 ### KEEP
 
 - **Supabase Cloud as backend.** Independent SaaS, not Lovable-owned. All RLS policies, migrations, pgvector/HNSW setup, and the seven-table schema stay untouched.
-- **TanStack Start + React 19 + Vite architecture.** Framework choice is orthogonal to Lovable; only the Lovable *wrapper* around Vite config goes (see REFACTOR).
+- **TanStack Start + React 19 + Vite architecture.** Framework choice is orthogonal to Lovable; only the Lovable _wrapper_ around Vite config goes (see REFACTOR).
 - **Repository / service / feature-function layering**, the memory retrieval pipeline, the emotional knowledge graph, the evolving user profile, the prediction service, the CBT system prompt, crisis detection, shadcn/ui components, `BreathingPlayer` — none of this touches Lovable and all carries forward as-is (per the original audit's KEEP section).
-- **`requireSupabaseAuth` / `attachSupabaseAuth` middleware.** Plain Supabase JWT validation, no Lovable dependency. Keep as the auth backbone; only the *sign-in* path (Google OAuth broker) changes, not this server-side verification.
+- **`requireSupabaseAuth` / `attachSupabaseAuth` middleware.** Plain Supabase JWT validation, no Lovable dependency. Keep as the auth backbone; only the _sign-in_ path (Google OAuth broker) changes, not this server-side verification.
 - **`src/integrations/supabase/{client.ts, client.server.ts, auth-middleware.ts}` core logic.** These files have a "Do not edit — automatically generated" banner and one Lovable-flavored error string, but the actual code is plain Supabase client setup. Keep the logic; only reword the error string (see REFACTOR).
 - **`ai/gateway.ts`'s public API surface** (`chatText`, `chatJson`, `embed`, `ChatMessage`, `ChatOptions`, `AiGatewayError`). Confirmed (via exploration) that only these are imported elsewhere — `chatText` by `features/coach` and `features/insights`; `embed` by `memory/service.ts` via the `embedText` re-export. Keep these signatures stable through the rewrite so no call site outside `gateway.ts` needs to change.
 
@@ -42,7 +42,7 @@ This supersedes the earlier general-purpose Repository Audit: the categories bel
   - Model IDs: keep `DEFAULT_CHAT_MODEL = "google/gemini-2.5-flash"` / `DEFAULT_EMBED_MODEL = "google/gemini-embedding-2"` as external constants (no caller changes); strip the `"google/"` prefix internally before building the URL path.
   - Error mapping: replace Lovable's 429/402 credit-based `friendlyError` with Gemini's 429 (rate limit) / 403 (quota/permission) handling.
   - `chatCompletion` (currently exported, unused elsewhere) can become a private internal helper.
-- **Consolidate the 3 duplicated AI fetchers onto the shared gateway.** `src/memory/extractor.ts`, `src/services/graph/extractor.ts`, and `src/services/profile/updater.ts` each hand-roll their own `fetch` to the Lovable URL with their own `LOVABLE_API_KEY` check instead of calling `ai/gateway.ts`. While migrating to Gemini, route all three through `chatJson<T>()` from `@/ai/gateway` — removes the duplication *and* the Lovable coupling in one pass.
+- **Consolidate the 3 duplicated AI fetchers onto the shared gateway.** `src/memory/extractor.ts`, `src/services/graph/extractor.ts`, and `src/services/profile/updater.ts` each hand-roll their own `fetch` to the Lovable URL with their own `LOVABLE_API_KEY` check instead of calling `ai/gateway.ts`. While migrating to Gemini, route all three through `chatJson<T>()` from `@/ai/gateway` — removes the duplication _and_ the Lovable coupling in one pass.
 - **`src/routes/auth.tsx` — `handleGoogle()` — swap to Supabase native OAuth.** Replace `lovable.auth.signInWithOAuth("google", { redirect_uri })` with `supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: ... } })`. Note the behavioral difference: Supabase's call always redirects (no synchronous `redirected`/`tokens` branch like the Lovable wrapper returned), so the old `res.redirected` / `goNext()` branching in `handleGoogle` simplifies — the existing `useEffect` that calls `goNext()` on session-detected-after-redirect already covers the return trip.
 - **`vite.config.ts` — replace the Lovable wrapper with a plain TanStack Start Vite config.** Current file imports `defineConfig` from `@lovable.dev/vite-tanstack-config` and `mcpPlugin` from `@lovable.dev/mcp-js`. Rewrite using the plugins already present as direct deps: `@tanstack/react-start/plugin/vite`'s `tanstackStart`, `@vitejs/plugin-react`, `@tailwindcss/vite`, `vite-tsconfig-paths` — preserving `tanstackStart({ server: { entry: "server" } })` exactly, since `server.ts`'s custom error-handling wrapper depends on being the real entry point. **Verify plugin ordering/options against installed `node_modules`** once dependencies are installed locally — the Lovable wrapper may set options not visible from `package.json` alone (build target, SSR externals, etc.); confirm dev server + build behavior matches before/after.
 - **`src/routes/__root.tsx` — swap error reporting call site.** Replace `import { reportLovableError } from "../lib/lovable-error-reporting"` and its call in the root `ErrorComponent` with a plain `console.error(error)`.
@@ -63,12 +63,14 @@ This supersedes the earlier general-purpose Repository Audit: the categories bel
 ### REMOVE
 
 **Packages** (`package.json` / `bunfig.toml`):
+
 - `@lovable.dev/cloud-auth-js` — dependency, once `auth.tsx` no longer imports it.
 - `@lovable.dev/mcp-js` — dependency, once all MCP files below are deleted.
 - `@lovable.dev/vite-tanstack-config` — devDependency, once `vite.config.ts` is rewritten.
 - `ai`, `@ai-sdk/react`, `@ai-sdk/openai-compatible` — confirmed unused anywhere in `src/`; per the locked-in decision to hand-roll the Gemini client, these are dead weight.
 
 **Files/directories — MCP (dropped entirely):**
+
 - `src/lib/mcp/` (whole directory: `index.ts`, `supabase-for-user.ts`, `tools/*.ts` — 7 tool files)
 - `src/routes/mcp.ts`
 - `src/routes/[.mcp]/` (whole directory: `list-tools.ts`, `invoke-tool/$tool.ts`)
@@ -76,16 +78,20 @@ This supersedes the earlier general-purpose Repository Audit: the categories bel
 - `src/routes/[.]lovable.oauth.consent.tsx` — existed only to approve/deny OAuth requests from MCP clients; no OAuth clients remain once MCP is gone.
 
 **Files — Auth:**
+
 - `src/integrations/lovable/index.ts` and the now-empty `src/integrations/lovable/` directory — its only job was bridging Lovable OAuth tokens into `supabase.auth.setSession`; superseded by calling Supabase directly.
 
 **Files — Error reporting:**
+
 - `src/lib/lovable-error-reporting.ts` — the `window.__lovableEvents` hook has no host to call once off Lovable.
 
 **Files/directories — Docs/misc:**
+
 - `.lovable/` — whole directory (`project.json`, `plan.md`, `mcp/manifest.json`). Pure Lovable-platform bookkeeping; nothing in `src/` reads it.
 - `AGENTS.md` — the `<!-- LOVABLE:BEGIN/END -->` block specifically (leave the rest of the file if it has other content worth keeping).
 
 **Carried forward from the original audit (unrelated to Lovable, still valid):**
+
 - Committed `.env` — rotate the Supabase publishable key and stop tracking the file (or move to `.env.local`).
 - The one-line legacy re-export shims (`src/services/*.ts` top-level, `src/repositories/*.ts`, `src/analytics/*.ts`, `src/memory/{index,embeddings}.ts`) if consumers are pointed at canonical paths.
 - Unused shadcn/ui primitives (verify via grep before deleting).
@@ -104,7 +110,7 @@ This supersedes the earlier general-purpose Repository Audit: the categories bel
 1. **AI gateway → Gemini direct** (`ai/gateway.ts` + the 3 duplicated extractor fetchers). Independent of everything else; validates the trickiest technical translation (message-role mapping, JSON mode, error codes) in isolation.
 2. **Auth → native Supabase OAuth** (`auth.tsx`, delete `integrations/lovable/`).
 3. **MCP removal** (delete `lib/mcp/`, the 4 MCP-related route files, the consent route).
-4. **`vite.config.ts` rewrite + package.json/bunfig.toml cleanup** — must come *after* steps 2 and 3, since removing `@lovable.dev/cloud-auth-js` or `@lovable.dev/mcp-js` earlier would break imports that still reference them. The `mcpPlugin` removal from `vite.config.ts` is really part of step 3 but lands here alongside the full config rewrite.
+4. **`vite.config.ts` rewrite + package.json/bunfig.toml cleanup** — must come _after_ steps 2 and 3, since removing `@lovable.dev/cloud-auth-js` or `@lovable.dev/mcp-js` earlier would break imports that still reference them. The `mcpPlugin` removal from `vite.config.ts` is really part of step 3 but lands here alongside the full config rewrite.
 5. **Error reporting swap** (`lib/lovable-error-reporting.ts` deletion + `__root.tsx` call-site update). No dependency on the other steps.
 6. **Docs/misc cleanup** (`.lovable/`, `AGENTS.md`, error-string rewording). Any time, no code dependencies.
 

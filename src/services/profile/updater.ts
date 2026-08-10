@@ -1,8 +1,6 @@
+import { chatJson } from "@/ai/gateway";
 import type { ProfileDelta, ProfileDimension, TraitScore, UserProfileRecord } from "./types";
 import { PROFILE_DIMENSIONS } from "./types";
-
-const URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-2.5-flash";
 
 const SYSTEM = `You continuously evolve a psychological profile of a user based on their messages to a CBT companion.
 You will receive the CURRENT profile (JSON) and the LATEST user message plus recent context.
@@ -80,8 +78,6 @@ export async function computeProfileDelta(
   userMessage: string,
   recentContext: string[] = [],
 ): Promise<ProfileDelta> {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) return {};
   const trimmed = userMessage.trim();
   if (trimmed.length < 12) return {};
 
@@ -93,32 +89,19 @@ export async function computeProfileDelta(
     ? `Recent context:\n${recentContext.slice(-6).join("\n")}\n\n`
     : "";
 
-  const res = await fetch(URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: MODEL,
-      temperature: 0.1,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: SYSTEM },
-        {
-          role: "user",
-          content: `CURRENT profile:\n${currentJson}\n\nCurrent summary: ${profile.summary ?? "(none)"}\n\n${ctx}LATEST user message:\n${trimmed}`,
-        },
-      ],
-    }),
-  });
-  if (!res.ok) return {};
+  const parsed = await chatJson<unknown>(
+    [
+      { role: "system", content: SYSTEM },
+      {
+        role: "user",
+        content: `CURRENT profile:\n${currentJson}\n\nCurrent summary: ${profile.summary ?? "(none)"}\n\n${ctx}LATEST user message:\n${trimmed}`,
+      },
+    ],
+    { temperature: 0.1 },
+  );
+  if (!parsed) return {};
 
-  try {
-    const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    const raw = json.choices?.[0]?.message?.content;
-    if (!raw) return {};
-    return coerceDelta(JSON.parse(raw));
-  } catch {
-    return {};
-  }
+  return coerceDelta(parsed);
 }
 
 /** Merge a delta into current dims. Dedup by lowercased label, keep max score. */
@@ -158,9 +141,7 @@ export function applyDelta(
     }
 
     // Keep highest-score traits if over cap
-    const arr = Array.from(map.values()).sort(
-      (a, b) => (b.score ?? 0.5) - (a.score ?? 0.5),
-    );
+    const arr = Array.from(map.values()).sort((a, b) => (b.score ?? 0.5) - (a.score ?? 0.5));
     dims[dim] = arr.slice(0, MAX_PER_DIM);
   }
 

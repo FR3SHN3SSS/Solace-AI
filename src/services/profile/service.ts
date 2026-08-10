@@ -6,7 +6,10 @@ import { PROFILE_DIMENSIONS, type UserProfileRecord } from "./types";
 
 type DB = SupabaseClient<Database>;
 
-function formatDim(label: string, traits: UserProfileRecord[keyof UserProfileRecord]): string | null {
+function formatDim(
+  label: string,
+  traits: UserProfileRecord[keyof UserProfileRecord],
+): string | null {
   if (!Array.isArray(traits) || traits.length === 0) return null;
   const items = traits
     .slice(0, 6)

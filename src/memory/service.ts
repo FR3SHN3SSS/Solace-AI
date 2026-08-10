@@ -23,22 +23,13 @@ type DB = SupabaseClient<Database>;
  * - Track usage stats for retrieved memories.
  */
 export const memoryService = {
-  async remember(
-    db: DB,
-    userId: string,
-    input: NewMemoryInput,
-  ): Promise<MemoryRecord | null> {
+  async remember(db: DB, userId: string, input: NewMemoryInput): Promise<MemoryRecord | null> {
     const embedding = await embedText(input.content);
 
     // Dedup: if a near-identical memory already exists, bump its importance
     // rather than insert a duplicate.
     if (embedding) {
-      const similar = await memoryRepository.findSimilarByContent(
-        db,
-        userId,
-        embedding,
-        0.92,
-      );
+      const similar = await memoryRepository.findSimilarByContent(db, userId, embedding, 0.92);
       const dup = similar[0];
       if (dup) {
         return memoryRepository.update(db, userId, dup.id, {
@@ -50,11 +41,7 @@ export const memoryService = {
     return memoryRepository.insert(db, userId, input, embedding);
   },
 
-  async rememberBatch(
-    db: DB,
-    userId: string,
-    items: NewMemoryInput[],
-  ): Promise<MemoryRecord[]> {
+  async rememberBatch(db: DB, userId: string, items: NewMemoryInput[]): Promise<MemoryRecord[]> {
     const results: MemoryRecord[] = [];
     for (const item of items) {
       try {
@@ -82,11 +69,13 @@ export const memoryService = {
       categories: opts.categories,
     });
     if (matches.length) {
-      await memoryRepository.touchUsed(
-        db,
-        userId,
-        matches.map((m) => m.id),
-      ).catch(() => undefined);
+      await memoryRepository
+        .touchUsed(
+          db,
+          userId,
+          matches.map((m) => m.id),
+        )
+        .catch(() => undefined);
     }
     return matches;
   },

@@ -1,11 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import type {
-  MemoryCategory,
-  MemoryMatch,
-  MemoryRecord,
-  NewMemoryInput,
-} from "./types";
+import type { MemoryCategory, MemoryMatch, MemoryRecord, NewMemoryInput } from "./types";
 
 type DB = SupabaseClient<Database>;
 
@@ -95,13 +90,16 @@ export const memoryRepository = {
     embedding: number[],
     threshold = 0.92,
   ): Promise<MemoryMatch[]> {
-    const { data, error } = await db.rpc("match_memories" as never, {
-      p_user_id: userId,
-      query_embedding: toVectorLiteral(embedding) as unknown as string,
-      match_count: 3,
-      min_similarity: threshold,
-      filter_categories: null,
-    } as never);
+    const { data, error } = await db.rpc(
+      "match_memories" as never,
+      {
+        p_user_id: userId,
+        query_embedding: toVectorLiteral(embedding) as unknown as string,
+        match_count: 3,
+        min_similarity: threshold,
+        filter_categories: null,
+      } as never,
+    );
     if (error) return [];
     return (data ?? []) as unknown as MemoryMatch[];
   },
@@ -112,22 +110,28 @@ export const memoryRepository = {
     embedding: number[],
     opts: { limit?: number; minSimilarity?: number; categories?: MemoryCategory[] } = {},
   ): Promise<MemoryMatch[]> {
-    const { data, error } = await db.rpc("match_memories" as never, {
-      p_user_id: userId,
-      query_embedding: toVectorLiteral(embedding) as unknown as string,
-      match_count: opts.limit ?? 8,
-      min_similarity: opts.minSimilarity ?? 0.25,
-      filter_categories: opts.categories ?? null,
-    } as never);
+    const { data, error } = await db.rpc(
+      "match_memories" as never,
+      {
+        p_user_id: userId,
+        query_embedding: toVectorLiteral(embedding) as unknown as string,
+        match_count: opts.limit ?? 8,
+        min_similarity: opts.minSimilarity ?? 0.25,
+        filter_categories: opts.categories ?? null,
+      } as never,
+    );
     if (error) throw new Error(`memory match failed: ${error.message}`);
     return (data ?? []) as unknown as MemoryMatch[];
   },
 
   async touchUsed(db: DB, userId: string, ids: string[]): Promise<void> {
     if (!ids.length) return;
-    await db.rpc("touch_memories_used" as never, {
-      p_user_id: userId,
-      p_ids: ids,
-    } as never);
+    await db.rpc(
+      "touch_memories_used" as never,
+      {
+        p_user_id: userId,
+        p_ids: ids,
+      } as never,
+    );
   },
 };

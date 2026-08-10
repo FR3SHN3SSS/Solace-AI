@@ -30,7 +30,9 @@ const logSchema = z.object({
 export const logIntervention = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: z.infer<typeof logSchema>) => logSchema.parse(d))
-  .handler(async ({ context, data }) => interventionService.log(context.supabase, context.userId, data));
+  .handler(async ({ context, data }) =>
+    interventionService.log(context.supabase, context.userId, data),
+  );
 
 export const updateIntervention = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -54,7 +56,9 @@ export const listInterventions = createServerFn({ method: "POST" })
   .inputValidator((d: { limit?: number }) =>
     z.object({ limit: z.number().int().min(1).max(500).optional() }).parse(d ?? {}),
   )
-  .handler(async ({ context, data }) => interventionService.recent(context.supabase, context.userId, data.limit ?? 50));
+  .handler(async ({ context, data }) =>
+    interventionService.recent(context.supabase, context.userId, data.limit ?? 50),
+  );
 
 export const getInterventionAnalytics = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

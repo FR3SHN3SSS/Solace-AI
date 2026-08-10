@@ -8,12 +8,12 @@ This document traces the AI pipeline as currently implemented: every entry point
 
 ## 1. Entry Points Into the AI System
 
-| Entry point | File | Triggered by | Calls into AI |
-|---|---|---|---|
-| `sendCoachMessage` | `src/features/coach/functions.ts` | User sends a chat message on `/coach/$id` | `chatText` (reply), `embed` ×2 (retrieval query + new-memory storage), `extractMemoriesFromMessage`, `extractGraph`, `computeProfileDelta` |
-| `getWeeklyInsights` | `src/features/insights/functions.ts` | User opens/regenerates `/insights` | `chatText` (weekly narrative) — conditionally, only if ≥3 activity items exist that week |
-| `memoryService.remember` / `rememberBatch` | `src/memory/service.ts` | Called by `extractAndStore` (from the coach flow) and by `createMemory`/`updateMemory` server fns (`src/features/memory/functions.ts`, manual memory CRUD) | `embed` (via `embedText`) |
-| `memoryService.retrieve` | `src/memory/service.ts` | Called by `retrieveMemoriesForPrompt` (coach flow only) | `embed` |
+| Entry point                                | File                                 | Triggered by                                                                                                                                               | Calls into AI                                                                                                                              |
+| ------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sendCoachMessage`                         | `src/features/coach/functions.ts`    | User sends a chat message on `/coach/$id`                                                                                                                  | `chatText` (reply), `embed` ×2 (retrieval query + new-memory storage), `extractMemoriesFromMessage`, `extractGraph`, `computeProfileDelta` |
+| `getWeeklyInsights`                        | `src/features/insights/functions.ts` | User opens/regenerates `/insights`                                                                                                                         | `chatText` (weekly narrative) — conditionally, only if ≥3 activity items exist that week                                                   |
+| `memoryService.remember` / `rememberBatch` | `src/memory/service.ts`              | Called by `extractAndStore` (from the coach flow) and by `createMemory`/`updateMemory` server fns (`src/features/memory/functions.ts`, manual memory CRUD) | `embed` (via `embedText`)                                                                                                                  |
+| `memoryService.retrieve`                   | `src/memory/service.ts`              | Called by `retrieveMemoriesForPrompt` (coach flow only)                                                                                                    | `embed`                                                                                                                                    |
 
 No other route or server function in the app calls into the AI layer — journaling, mood tracking, habit tracking, and goal capture are pure CRUD with zero AI involvement (confirmed in `docs/DATA_FLOW.md`).
 
@@ -51,7 +51,9 @@ None of these prompts are stored in the database or configurable at runtime — 
 Context is assembled differently per entry point — there is no shared "build context" utility; each caller assembles its own `ChatMessage[]` array by hand.
 
 ### Coach (`sendCoachMessage`)
+
 Built as an ordered array pushed onto sequentially:
+
 1. `{ role: "system", content: CBT_SYSTEM_PROMPT + tonePrefix }`
 2. `{ role: "system", content: profileBlock }` — only if `profileService.buildSystemBlock` returned non-null (§4).
 3. `{ role: "system", content: memoryBlock }` — only if `retrieveMemoriesForPrompt` returned a non-null block (§4).
@@ -60,9 +62,11 @@ Built as an ordered array pushed onto sequentially:
 6. `{ role: "system", content: CRISIS_SYSTEM_NOTE }` — appended last, only if `detectCrisis()` matched.
 
 ### Weekly Insights (`getWeeklyInsights`)
+
 No system-block layering — a single `system` message plus one `user` message whose content is `` `Here is my data:\n${JSON.stringify(summary)}\n\nReturn only the JSON.` ``, where `summary` is a hand-built object: `{ period, moodEntries (≤20, truncated notes to 200 chars), journalTitles (≤10), recentThoughts (≤8, each field truncated to 160 chars), exercisesCompleted, topEmotions }`.
 
 ### Extractors (memory / graph / profile)
+
 Each extractor builds exactly 2 messages: `{ role: "system", content: SYSTEM }` and one `user` message combining an optional "recent conversation" context block (last 4–6 prior turns, joined with `\n`) with the current user message (memory/graph extractors) or the current profile JSON + latest message (profile updater).
 
 ```mermaid
@@ -85,11 +89,12 @@ flowchart TD
 **File**: `src/memory/retrieval.ts`, function `retrieveMemoriesForPrompt`. Called only from `sendCoachMessage`, before the reply is generated.
 
 Steps:
+
 1. Build a retrieval **query string**: `contextTail` = the last 4 prior messages' `content`, joined with `\n`, then `${contextTail}\n${latestUserMessage}`.trim().
 2. Call `memoryService.retrieve(db, userId, query, { limit: 16, minSimilarity: 0.22 })` — note the requested limit is `(opts.limit ?? 8) * 2 = 16`, i.e. it over-fetches by 2× before reranking.
 3. **Rerank** the raw matches client-side (in TS, not SQL): `score = similarity * (0.6 + 0.1 * importance)`, sorted descending, sliced to the final `limit` (8 by default).
 4. Group the reranked memories by `category`, format each as a bulleted list under a human-readable category label (`CATEGORY_LABEL` map, e.g. `trigger` → "Trigger").
-5. Wrap in an instructional preamble: *"Relevant long-term memory about this user (retrieved from prior sessions). Use it to personalize your response, but do not recite it verbatim or reveal the list. If a memory seems outdated or contradicted by the current message, trust the current message."*
+5. Wrap in an instructional preamble: _"Relevant long-term memory about this user (retrieved from prior sessions). Use it to personalize your response, but do not recite it verbatim or reveal the list. If a memory seems outdated or contradicted by the current message, trust the current message."_
 6. Return `{ memories, systemBlock }`; `sendCoachMessage` only uses `systemBlock`, and only pushes it onto the message array if non-null.
 
 The profile side of context (`profileService.buildSystemBlock`, `src/services/profile/service.ts`) is a related but separate mechanism: it does **not** do any embedding/similarity search — it reads the single `user_profile_insights` row for the user and formats up to 6 traits per dimension (7 dimensions) into a flat text block, prefixed by the evolving `summary` field if present.
@@ -125,12 +130,13 @@ sequenceDiagram
 Current implementation (Gemini): trims and truncates `input` to 6000 chars, `POST`s `{ content: { parts: [{ text }] } }` to `.../models/gemini-embedding-2:embedContent` with header `x-goog-api-key`, reads `embedding.values` from the response. Returns `null` (never throws) if the API key is missing, the input is empty after trimming, or the HTTP response is not `ok`.
 
 **Call sites**, both inside `src/memory/service.ts`:
-1. **`memoryService.remember`** — embeds `input.content` (the new memory's text) *before* insertion, so it can both (a) be stored on the row and (b) be used for a dedup check (§9).
+
+1. **`memoryService.remember`** — embeds `input.content` (the new memory's text) _before_ insertion, so it can both (a) be stored on the row and (b) be used for a dedup check (§9).
 2. **`memoryService.retrieve`** — embeds the retrieval query string (§4) to run the similarity search.
 
 `embed()` is model-agnostic in its signature (`model` param defaults to `DEFAULT_EMBED_MODEL = "google/gemini-embedding-2"`), but every call site in the codebase uses the default — no caller currently passes an override.
 
-There is a latent dimensionality note worth documenting precisely: the `memories.embedding` column is `vector(3072)` (set in the original schema migration for a 3072-dim embedding model), and `gemini-embedding-2` is the model both before and after the Gemini migration (only the *transport* changed, not the model name) — so no dimension mismatch was introduced by the migration.
+There is a latent dimensionality note worth documenting precisely: the `memories.embedding` column is `vector(3072)` (set in the original schema migration for a 3072-dim embedding model), and `gemini-embedding-2` is the model both before and after the Gemini migration (only the _transport_ changed, not the model name) — so no dimension mismatch was introduced by the migration.
 
 ---
 
@@ -139,6 +145,7 @@ There is a latent dimensionality note worth documenting precisely: the `memories
 **Where**: entirely inside Postgres, via a `SECURITY INVOKER` SQL function — no vector math happens in application code.
 
 **Schema** (`supabase/migrations/20260716193926_...sql`):
+
 - `memories.embedding` is `vector(3072)`.
 - Index: `CREATE INDEX memories_embedding_idx ON memories USING hnsw ((embedding::halfvec(3072)) halfvec_cosine_ops);` — an HNSW approximate-nearest-neighbor index, built on a `halfvec` (half-precision) cast of the full vector for space/speed, using cosine distance.
 - **`match_memories(p_user_id, query_embedding, match_count, min_similarity, filter_categories)`** — the search function. Computes `similarity = 1 - (embedding::halfvec <=> query_embedding::halfvec)` (cosine distance→similarity), filters to `user_id = p_user_id AND archived = false AND embedding IS NOT NULL AND similarity >= min_similarity` (and category, if given), orders by distance ascending, `LIMIT match_count`.
@@ -168,16 +175,18 @@ sequenceDiagram
 Two providers are active simultaneously in the current implementation:
 
 ### Provider A — Google Gemini (via `src/ai/gateway.ts`, migrated)
+
 - **Chat**: `POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, header `x-goog-api-key`. Body: `{ contents: [...], systemInstruction?, generationConfig?: { temperature?, responseMimeType? } }`. `model` defaults to `gemini-2.5-flash` (after stripping the `"google/"` display prefix).
 - **Embeddings**: `POST .../models/{model}:embedContent`, same auth header. Body: `{ content: { parts: [{ text }] } }`. `model` defaults to `gemini-embedding-2`.
 - **Callers**: `chatText` — `features/coach/functions.ts`, `features/insights/functions.ts`. `embed` — `memory/service.ts` (both call sites in §5).
 - **Env var**: `GEMINI_API_KEY`.
 
 ### Provider B — Lovable AI Gateway (legacy, unmigrated)
+
 - **Chat only**, OpenAI-compatible shape: `POST https://ai.gateway.lovable.dev/v1/chat/completions`, header `Authorization: Bearer <LOVABLE_API_KEY>`. Body: `{ model: "google/gemini-2.5-flash", temperature, response_format: {type:"json_object"}, messages: [...] }`.
 - **Callers, each with its own independent `fetch` call** (not shared code): `extractMemoriesFromMessage` (`src/memory/extractor.ts`), `extractGraph` (`src/services/graph/extractor.ts`), `computeProfileDelta` (`src/services/profile/updater.ts`).
 - **Env var**: `LOVABLE_API_KEY` — not present in the committed `.env` (must be sourced from wherever Lovable's hosting layer injects it; see `docs/LOVABLE_MIGRATION_PLAN.md`).
-- Interesting detail: all three still specify `model: "google/gemini-2.5-flash"` in their request body — the *model* is identical to what `ai/gateway.ts` targets, only the *transport/provider endpoint* differs (Lovable's proxy vs. Gemini's own API), which is precisely why this is described as a provider inconsistency rather than a different model choice.
+- Interesting detail: all three still specify `model: "google/gemini-2.5-flash"` in their request body — the _model_ is identical to what `ai/gateway.ts` targets, only the _transport/provider endpoint_ differs (Lovable's proxy vs. Gemini's own API), which is precisely why this is described as a provider inconsistency rather than a different model choice.
 
 ```mermaid
 flowchart TB
@@ -201,10 +210,12 @@ flowchart TB
 ## 8. Response Processing
 
 **Gemini path** (`ai/gateway.ts`):
+
 - `chatText`: throws `friendlyError(status, text)` if `!res.ok`; otherwise parses `candidates[0].content.parts[]`, joins each part's `.text` into one string via `extractText()`.
 - `chatJson<T>`: wrapped in a `try/catch` that swallows everything to `null`. On success, calls `extractText()`, strips any ` ```json `/` ``` ` code-fence markers with a regex, `trim()`s, then `JSON.parse()`s. If parsing throws, the `catch` returns `null` (not the parse error).
 
 **Lovable-gateway path** (each extractor independently): reads `json.choices[0].message.content` (OpenAI shape, not Gemini's `candidates` shape — confirms these two paths are genuinely parsing two different response formats), then each extractor runs its own `coerce()`/validation function before accepting the LLM's output:
+
 - **Memory** `coerce()` (`memory/extractor.ts`): drops entries with an unrecognized `category`, drops `content` shorter than 4 or longer than 400 chars, clamps `importance` to `[1,5]` via `Math.round`, truncates the list to 5.
 - **Graph** `coerce()` (`services/graph/extractor.ts`): drops nodes missing `ref`/`label` or with an unrecognized `type`, clamps `intensity` to `[1,10]` and `valence` to `[-5,5]`; drops edges referencing an unknown node ref, a self-loop (`sourceRef === targetRef`), or an unrecognized `relation`, clamps `weight` to `[0,1]` and `recovery_minutes` to a non-negative integer.
 - **Profile** `coerceDelta`/`coerceTraits` (`services/profile/updater.ts`): trims/length-caps trait `label` (≤80 chars) and `note` (≤240 chars), clamps `score` to `[0,1]`, caps each dimension's `add` list at 6 traits, caps `summary` at 500 chars.
@@ -220,12 +231,13 @@ None of the four "structured JSON" consumers (memory, graph, profile, insights) 
 **File**: `src/memory/service.ts` (`remember`), `src/memory/repository.ts` (`insert`/`update`).
 
 1. `memoryService.remember(db, userId, input)` first calls `embedText(input.content)` (§5).
-2. **Dedup check**: if an embedding was produced, calls `memoryRepository.findSimilarByContent(db, userId, embedding, 0.92)` — the *same* `match_memories` RPC as retrieval (§6), but with `min_similarity = 0.92` and `match_count = 3`, i.e. "near-duplicate" rather than "topically relevant."
-3. If a near-duplicate exists (`similar[0]`), the new content is **discarded** and the existing row is updated instead: `importance = max(existing.importance, input.importance ?? 3)` — the memory's *content* is never overwritten by a near-duplicate, only its importance can increase.
+2. **Dedup check**: if an embedding was produced, calls `memoryRepository.findSimilarByContent(db, userId, embedding, 0.92)` — the _same_ `match_memories` RPC as retrieval (§6), but with `min_similarity = 0.92` and `match_count = 3`, i.e. "near-duplicate" rather than "topically relevant."
+3. If a near-duplicate exists (`similar[0]`), the new content is **discarded** and the existing row is updated instead: `importance = max(existing.importance, input.importance ?? 3)` — the memory's _content_ is never overwritten by a near-duplicate, only its importance can increase.
 4. Otherwise, `memoryRepository.insert()` writes a new row: `category`, `content`, `summary`, `importance` (default 3), `source` (default `"coach"`), `source_ref`, `metadata`, and `embedding` serialized via `toVectorLiteral()` (or `null` if embedding failed).
 5. `memoryService.extractAndStore` (the coach-flow entry point) calls `rememberBatch`, which loops `remember()` per extracted item, catching and discarding any per-item failure so one bad memory doesn't block the rest.
 
 **Related persistence in the same coach turn** (not to `memories`, but part of the same "AI writes back to storage" pattern):
+
 - **Graph**: `graphService.extractAndStore` → `graphRepository.persistExtraction` — inserts each extracted node (`insertNode`, mapping the LLM's local `ref` string to a generated DB UUID in a `Map`), then each edge (`insertEdge`, resolving `sourceRef`/`targetRef` through that same map; silently skips an edge if either endpoint failed to insert or if source===target).
 - **Profile**: `profileService.evolve` → `computeProfileDelta` → `applyDelta` (pure in-memory merge: removes labels named in `delta.remove`, upserts labels in `delta.add` keyed by lowercased label taking the max `score`, caps each dimension at 15 traits) → `profileRepository.save` (a single `UPSERT ... ON CONFLICT (user_id)`, incrementing `version` and `update_count`).
 
@@ -268,7 +280,7 @@ Two things are relevant here, and only one involves AI:
 
 - **Weekly Insights** (`getWeeklyInsights`, §3/§7) is the one analytics surface that both is AI-driven and is reachable from the UI. It recomputes on every call (no caching beyond TanStack Query's 30-minute client-side `staleTime`) — there is no persisted "insights" table; the LLM's `{wins, reflect, focus, goal}` output is never written back to the database, only returned to the client for that request.
 - **Prediction analytics** (`predictionService.compute`/`computeAndPersist`, `src/services/prediction/service.ts`) and **graph analytics** (`graphService.analytics`) are **pure SQL aggregation — no AI call of any kind**. `computeAndPersist` does write results to the `prediction_snapshots` table (one row per pattern type, via `predictionRepository.saveSnapshot`), which is the only analytics-related table any pipeline in this app actually writes to on an ongoing basis. As documented in `docs/DATA_FLOW.md` §9b, **no route currently calls this pipeline either** — it is fully implemented and would run correctly if invoked, but nothing in the UI triggers `computePredictions`.
-- The graph analytics' *inputs* (`eg_nodes`/`eg_edges`) are AI-derived (via `extractGraph` in the coach flow, §9), even though the analytics computation reading them back out is not.
+- The graph analytics' _inputs_ (`eg_nodes`/`eg_edges`) are AI-derived (via `extractGraph` in the coach flow, §9), even though the analytics computation reading them back out is not.
 
 ---
 
@@ -276,16 +288,16 @@ Two things are relevant here, and only one involves AI:
 
 Error handling differs meaningfully by call site — there is no single error-handling policy applied uniformly across the AI pipeline:
 
-| Call site | On HTTP failure | On parse failure | Propagates to caller as |
-|---|---|---|---|
-| `chatText` (Gemini) | Throws `AiGatewayError` via `friendlyError(status, text)` | N/A (no JSON parsing) | A thrown error — bubbles up through `sendCoachMessage`/`getWeeklyInsights` to the server-fn boundary, then to the client's `useMutation`/`useQuery` `onError`/`isError` |
-| `chatJson` (Gemini) | Returns `null` (no throw) | Returns `null` (catch-all swallow) | Silent — callers (`getWeeklyInsights`'s inline `JSON.parse` is separate from `chatJson`; see below) must handle `null` explicitly |
-| `embed` (Gemini) | Returns `null` | N/A | Silent — `memoryService` treats a `null` embedding as "skip the dedup check, insert without a vector" (for `remember`) or "return no results" (for `retrieve`, which returns `[]` immediately if `embed` returns `null`) |
-| `extractMemoriesFromMessage` / `extractGraph` / `computeProfileDelta` (Lovable) | Returns `[]` / `{nodes:[],edges:[]}` / `{}` (checked via `if (!res.ok) return ...`) | Same empty-default return, via an outer `try/catch` | Silent — no exception ever leaves these functions |
-| `getWeeklyInsights`'s own `chatText` call | Not caught locally — a thrown `AiGatewayError` propagates up | Local `try { JSON.parse(cleaned) } catch { parsed = {} }` | The HTTP error case is **not defensively handled inside the handler** — it relies on the server-fn/query-layer default to surface it as `isError` in the UI |
-| `sendCoachMessage`'s memory-retrieval step | `retrieveMemoriesForPrompt(...).catch(() => ({ systemBlock: null }))` | — | Silent — coach proceeds without memory context |
-| `sendCoachMessage`'s profile-block step | `profileService.buildSystemBlock(...).catch(() => null)` | — | Silent — coach proceeds without profile context |
-| `sendCoachMessage`'s background extraction (memory/graph/profile writes) | Each wrapped individually: `.catch(() => undefined)` | — | Silent — a failed extraction never surfaces anywhere, not even a log line |
+| Call site                                                                       | On HTTP failure                                                                     | On parse failure                                          | Propagates to caller as                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `chatText` (Gemini)                                                             | Throws `AiGatewayError` via `friendlyError(status, text)`                           | N/A (no JSON parsing)                                     | A thrown error — bubbles up through `sendCoachMessage`/`getWeeklyInsights` to the server-fn boundary, then to the client's `useMutation`/`useQuery` `onError`/`isError`                                                  |
+| `chatJson` (Gemini)                                                             | Returns `null` (no throw)                                                           | Returns `null` (catch-all swallow)                        | Silent — callers (`getWeeklyInsights`'s inline `JSON.parse` is separate from `chatJson`; see below) must handle `null` explicitly                                                                                        |
+| `embed` (Gemini)                                                                | Returns `null`                                                                      | N/A                                                       | Silent — `memoryService` treats a `null` embedding as "skip the dedup check, insert without a vector" (for `remember`) or "return no results" (for `retrieve`, which returns `[]` immediately if `embed` returns `null`) |
+| `extractMemoriesFromMessage` / `extractGraph` / `computeProfileDelta` (Lovable) | Returns `[]` / `{nodes:[],edges:[]}` / `{}` (checked via `if (!res.ok) return ...`) | Same empty-default return, via an outer `try/catch`       | Silent — no exception ever leaves these functions                                                                                                                                                                        |
+| `getWeeklyInsights`'s own `chatText` call                                       | Not caught locally — a thrown `AiGatewayError` propagates up                        | Local `try { JSON.parse(cleaned) } catch { parsed = {} }` | The HTTP error case is **not defensively handled inside the handler** — it relies on the server-fn/query-layer default to surface it as `isError` in the UI                                                              |
+| `sendCoachMessage`'s memory-retrieval step                                      | `retrieveMemoriesForPrompt(...).catch(() => ({ systemBlock: null }))`               | —                                                         | Silent — coach proceeds without memory context                                                                                                                                                                           |
+| `sendCoachMessage`'s profile-block step                                         | `profileService.buildSystemBlock(...).catch(() => null)`                            | —                                                         | Silent — coach proceeds without profile context                                                                                                                                                                          |
+| `sendCoachMessage`'s background extraction (memory/graph/profile writes)        | Each wrapped individually: `.catch(() => undefined)`                                | —                                                         | Silent — a failed extraction never surfaces anywhere, not even a log line                                                                                                                                                |
 
 **Notable gap**: nowhere in the AI pipeline is there a `console.error`/logging call on a caught AI failure — every non-throwing failure path (the `chatJson`/`embed`/extractor `null`/empty returns, and every `.catch(() => undefined)`/`.catch(() => null)` in `sendCoachMessage`) discards the error object entirely, so a systematically-failing extractor (e.g. a bad `LOVABLE_API_KEY`) would produce no visible signal anywhere — not in the UI, not in server logs — beyond memories/graph-nodes/profile-updates simply never accumulating.
 
@@ -299,7 +311,7 @@ Error handling differs meaningfully by call site — there is no single error-ha
 
 ## 14. Performance Considerations
 
-- **The coach turn's critical path is longer than the code comment suggests.** `sendCoachMessage` (`src/features/coach/functions.ts`) contains the comment *"Extract memories + emotional-graph fragment from the user's message (best-effort, non-blocking of the returned result)"* directly above `await Promise.all([...])` (lines 136–153) — but the code **does `await` that `Promise.all` before `return`ing** the response to the client. "Non-blocking" describes only the *error-handling* behavior (`.catch(() => undefined)` means a failure doesn't break the response), not *latency* — the HTTP response to the user's chat message is held open until all three background LLM calls (memory extraction, graph extraction, profile update) complete or fail, in addition to the primary reply generation. A full non-crisis turn therefore involves, in sequence: 1 history read → 2 inserts/updates → 2 parallel context-building calls (memory retrieval's own embed+RPC, profile read) → 1 primary `chatText` call → 1 insert → 3 parallel LLM calls (memory/graph/profile) — up to **4 sequential LLM round-trips** before the client sees a response, even though 3 of those 4 don't affect what's shown.
+- **The coach turn's critical path is longer than the code comment suggests.** `sendCoachMessage` (`src/features/coach/functions.ts`) contains the comment _"Extract memories + emotional-graph fragment from the user's message (best-effort, non-blocking of the returned result)"_ directly above `await Promise.all([...])` (lines 136–153) — but the code **does `await` that `Promise.all` before `return`ing** the response to the client. "Non-blocking" describes only the _error-handling_ behavior (`.catch(() => undefined)` means a failure doesn't break the response), not _latency_ — the HTTP response to the user's chat message is held open until all three background LLM calls (memory extraction, graph extraction, profile update) complete or fail, in addition to the primary reply generation. A full non-crisis turn therefore involves, in sequence: 1 history read → 2 inserts/updates → 2 parallel context-building calls (memory retrieval's own embed+RPC, profile read) → 1 primary `chatText` call → 1 insert → 3 parallel LLM calls (memory/graph/profile) — up to **4 sequential LLM round-trips** before the client sees a response, even though 3 of those 4 don't affect what's shown.
 - **Retrieval over-fetches by 2× before reranking.** `retrieveMemoriesForPrompt` requests `limit * 2` (16) rows from `match_memories` to rerank down to 8 client-side (§4) — a deliberate quality/latency tradeoff (better top-8 selection at the cost of transferring/scoring twice as many rows), not a bug, but worth noting as a cost multiplier on every coach turn.
 - **No caching layer anywhere in the AI pipeline.** Weekly Insights recomputes its full aggregation + LLM call on every `staleTime`-expired fetch or manual "Regenerate" click; there is no persistence of its output, and prediction snapshots (`prediction_snapshots`, §11) are the only case of any AI/analytics result being cached at all — and that pipeline isn't reachable from the UI in the first place, so it provides no runtime benefit today.
 - **Coach history is unbounded per fetch up to a flat cap.** The `.limit(40)` on `ai_messages` grows every subsequent request's `chatText` payload size linearly with conversation length until it hits that cap, then truncates the oldest turns with no summarization — long-running conversations pay a steadily larger token cost per turn until the cap engages.

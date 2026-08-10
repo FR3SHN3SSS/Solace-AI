@@ -115,7 +115,7 @@ Two things live under this name, at two different depths:
 - **Important files**: `graph/{service,repository,extractor,types}.ts`, `interventions/{service,repository,types}.ts`, `prediction/{service,repository,types}.ts`, `profile/{service,repository,updater,types}.ts`, `coach/crisis.ts`.
 - **Dependencies**: `@supabase/supabase-js` (types only), `src/integrations/supabase/types.ts`, `process.env` (for AI calls).
 - **Who should depend on it**: `src/features/<domain>/functions.ts` exclusively (plus `src/analytics/*.ts`'s re-export shims, and `src/features/coach/functions.ts` for `graphService`/`profileService`/`crisis`).
-- **Who should NOT depend on it**: `src/routes/` should never import a `service.ts`/`repository.ts` directly — it should go through the matching `features/*/functions.ts`. (Note: this rule is currently followed for graph/interventions/prediction/profile — see §3 for where it's *not* followed, in `mood`/`journal`/etc.)
+- **Who should NOT depend on it**: `src/routes/` should never import a `service.ts`/`repository.ts` directly — it should go through the matching `features/*/functions.ts`. (Note: this rule is currently followed for graph/interventions/prediction/profile — see §3 for where it's _not_ followed, in `mood`/`journal`/etc.)
 
 **(b) `src/services/*.ts` (top-level, one-liner files)** — legacy re-export shims: `graph.ts`, `interventions.ts`, `memory.ts`, `prediction.ts`, `profile.ts`.
 
@@ -159,7 +159,7 @@ Two things live under this name, at two different depths:
 - **Responsibilities**: `gateway.ts` — request/response plumbing for chat completions (`chatText`, `chatJson`) and embeddings (`embed`), with friendly error mapping. `prompts/cbt.ts` — the CBT system prompt constant.
 - **Important files**: `gateway.ts` (as of this writing, migrated to call Google Gemini's native REST API directly — see the note at the top of this document), `prompts/cbt.ts`.
 - **Dependencies**: `process.env.GEMINI_API_KEY`, the Gemini REST API (`generativelanguage.googleapis.com`). No app-internal dependencies.
-- **Who should depend on it**: Any server-only code that needs an LLM call — currently `features/coach/functions.ts`, `features/insights/functions.ts`, `memory/embeddings.ts` (correctly), and, *not currently but architecturally should*, `memory/extractor.ts`, `services/graph/extractor.ts`, `services/profile/updater.ts` (currently bypass it — see §3).
+- **Who should depend on it**: Any server-only code that needs an LLM call — currently `features/coach/functions.ts`, `features/insights/functions.ts`, `memory/embeddings.ts` (correctly), and, _not currently but architecturally should_, `memory/extractor.ts`, `services/graph/extractor.ts`, `services/profile/updater.ts` (currently bypass it — see §3).
 - **Who should NOT depend on it**: `routes/`, `components/` — this is server-only (reads `process.env`, makes outbound API calls); no client-rendered code should import it.
 
 ### `src/integrations/`
@@ -242,7 +242,7 @@ These are inconsistencies present in the current codebase, documented as-is — 
 
 ## 4. Where Future Features Should Be Placed
 
-Given the *intended* layering (§1) and the patterns that are followed correctly today (graph/interventions/prediction/profile/memory/coach), a new domain feature should land as:
+Given the _intended_ layering (§1) and the patterns that are followed correctly today (graph/interventions/prediction/profile/memory/coach), a new domain feature should land as:
 
 - **New DB tables/RPCs** → a new migration file under `supabase/migrations/`.
 - **Data access** → `src/services/<new-domain>/repository.ts` (or, if it's a memory-like subsystem, follow `src/memory/`'s shape). Table/RPC names should exist nowhere else.

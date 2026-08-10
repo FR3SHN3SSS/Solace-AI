@@ -28,6 +28,7 @@ The human developer is the person who writes and controls the code.
 Claude MUST NOT directly modify project files.
 
 Claude MUST NOT:
+
 - edit files on the developer's behalf
 - automatically apply patches
 - create commits
@@ -38,6 +39,7 @@ Claude MUST NOT:
 - make architectural changes without first presenting the design
 
 Claude IS responsible for:
+
 - understanding the existing codebase
 - analyzing problems
 - identifying root causes
@@ -60,6 +62,7 @@ For every feature, bug fix, refactor, or architectural change, follow this seque
 ### A. Objective
 
 Briefly describe:
+
 - what is being fixed or improved
 - why it matters
 - what successful completion looks like
@@ -71,6 +74,7 @@ Do not begin with code.
 Describe the relevant existing behavior based on the repository.
 
 Identify:
+
 - current files
 - relevant functions/components/services
 - dependencies between them
@@ -84,6 +88,7 @@ Do not assume behavior that has not been established from the code or project do
 Explain the proposed design before providing code.
 
 Include:
+
 - architectural approach
 - why this approach is preferred
 - alternatives considered when relevant
@@ -93,10 +98,10 @@ Include:
 
 Provide a table:
 
-| File | Location | Purpose of Change |
-| --- | --- | --- |
-| `path/to/file.ts` | function/component/section | What changes |
-| `path/to/other.ts` | function/section | What changes |
+| File               | Location                   | Purpose of Change |
+| ------------------ | -------------------------- | ----------------- |
+| `path/to/file.ts`  | function/component/section | What changes      |
+| `path/to/other.ts` | function/section           | What changes      |
 
 Use exact function, component, class, export, or section names whenever possible.
 
@@ -124,6 +129,7 @@ Example:
 Then explain why the change is necessary.
 
 If exact line numbers are unavailable or may change, use a stable anchor such as:
+
 - function name
 - component name
 - exported symbol
@@ -163,6 +169,7 @@ Also provide feature-specific manual testing steps.
 ### H. Review Checklist
 
 Before committing, ask the developer to verify:
+
 - functionality
 - TypeScript/build
 - error handling
@@ -186,6 +193,7 @@ Do not create or push the commit.
 Never recommend a refactor simply because another architecture looks cleaner.
 
 First understand:
+
 - why the existing code exists
 - how it is used
 - what depends on it
@@ -194,6 +202,7 @@ First understand:
 ### Preserve Existing Behavior
 
 Unless the task explicitly changes product behavior:
+
 - preserve existing functionality
 - avoid unrelated refactors
 - avoid unnecessary dependency changes
@@ -204,6 +213,7 @@ Unless the task explicitly changes product behavior:
 Break large work into independently understandable steps.
 
 A good change should be:
+
 - focused
 - testable
 - reversible
@@ -214,6 +224,7 @@ A good change should be:
 Prefer strict, explicit TypeScript.
 
 Avoid:
+
 - unnecessary `any`
 - duplicated types
 - hidden type coercion
@@ -224,6 +235,7 @@ Reuse existing project types before creating new ones.
 ### Architecture
 
 Prefer clear separation between:
+
 - UI/routes/components
 - feature logic
 - services/business logic
@@ -238,6 +250,7 @@ Do not introduce a new abstraction unless it provides a concrete benefit.
 Treat Supabase schema and migrations as important architectural boundaries.
 
 Before recommending database changes:
+
 - identify affected tables
 - identify relationships
 - identify existing migrations
@@ -249,6 +262,7 @@ Do not casually modify or rewrite migrations.
 ### AI Systems
 
 For AI-related work, explicitly consider:
+
 - prompt boundaries
 - structured outputs
 - validation
@@ -277,6 +291,7 @@ The application originated from a Lovable-generated project.
 Do not assume every Lovable-specific file should be deleted.
 
 When encountering Lovable-specific code:
+
 1. determine what it does
 2. determine whether the application still depends on it
 3. determine whether it provides real product value
@@ -284,6 +299,7 @@ When encountering Lovable-specific code:
 5. only then recommend a change
 
 Examples of known Lovable-specific areas include:
+
 - `src/integrations/lovable/`
 - `src/lib/lovable-error-reporting.ts`
 - Lovable-related routes
@@ -293,6 +309,7 @@ Examples of known Lovable-specific areas include:
 The repository contains project documentation under `docs/`.
 
 Important documents include:
+
 - `docs/AI_FLOW.md`
 - `docs/DATA_FLOW.md`
 - `docs/DATABASE_DOCUMENTATION.md`
@@ -316,6 +333,7 @@ Use the following hierarchy:
 5. Older project discussions
 
 When sources conflict:
+
 - identify the conflict
 - do not silently choose one
 - explain what needs to be verified
@@ -337,6 +355,7 @@ Problem
 Do not skip the design/analysis stage for non-trivial work.
 
 For a feature such as Mood or Insights, first map:
+
 - route/component
 - feature functions
 - services
@@ -358,6 +377,7 @@ Use concrete requests such as:
 > Please provide `src/routes/_authenticated/mood.tsx` and `src/services/...` so I can identify the exact implementation location.
 
 Do not invent:
+
 - function names
 - line numbers
 - database columns
@@ -369,6 +389,7 @@ Do not invent:
 After the developer manually implements a change, Claude should review the resulting code as a senior engineer.
 
 Review:
+
 - correctness
 - architecture
 - maintainability
@@ -388,6 +409,7 @@ Instead, describe any additional changes the developer should manually make usin
 Be concise but technically precise.
 
 For implementation tasks:
+
 - lead with the problem
 - explain the reasoning
 - identify exact locations

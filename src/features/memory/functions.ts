@@ -17,11 +17,7 @@ export const listMemories = createServerFn({ method: "POST" })
 
 export const createMemory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: {
-    category: string;
-    content: string;
-    importance?: number;
-  }) =>
+  .inputValidator((d: { category: string; content: string; importance?: number }) =>
     z
       .object({
         category: categoryEnum,
@@ -41,22 +37,23 @@ export const createMemory = createServerFn({ method: "POST" })
 
 export const updateMemory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: {
-    id: string;
-    content?: string;
-    category?: string;
-    importance?: number;
-    archived?: boolean;
-  }) =>
-    z
-      .object({
-        id: z.string().uuid(),
-        content: z.string().min(2).max(1000).optional(),
-        category: categoryEnum.optional(),
-        importance: z.number().int().min(1).max(5).optional(),
-        archived: z.boolean().optional(),
-      })
-      .parse(d),
+  .inputValidator(
+    (d: {
+      id: string;
+      content?: string;
+      category?: string;
+      importance?: number;
+      archived?: boolean;
+    }) =>
+      z
+        .object({
+          id: z.string().uuid(),
+          content: z.string().min(2).max(1000).optional(),
+          category: categoryEnum.optional(),
+          importance: z.number().int().min(1).max(5).optional(),
+          archived: z.boolean().optional(),
+        })
+        .parse(d),
   )
   .handler(async ({ context, data }) => {
     const { id, ...patch } = data;

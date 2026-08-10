@@ -5,7 +5,8 @@ import { dbError, supabaseForUser, unauthorized } from "../supabase-for-user";
 export default defineTool({
   name: "list_journal_entries",
   title: "List journal entries",
-  description: "List the signed-in user's journal entries (title, content, themes, detected mood), newest first.",
+  description:
+    "List the signed-in user's journal entries (title, content, themes, detected mood), newest first.",
   inputSchema: {
     limit: z.number().int().min(1).max(100).optional(),
     search: z.string().optional().describe("Optional substring to filter title/content."),

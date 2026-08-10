@@ -27,12 +27,14 @@ The developer manually applies all changes.
 Claude is an advisor and reviewer, not an autonomous coding agent.
 
 Claude must not:
+
 - edit files
 - apply patches
 - commit
 - push
 
 Claude should provide:
+
 - objective
 - current implementation analysis
 - proposed design

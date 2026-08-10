@@ -23,9 +23,7 @@ function confidenceFromSamples(samples: number, k: number): number {
 
 function summarizeBadDays(rows: BadDayRow[]) {
   const totalEntries = rows.reduce((acc, r) => acc + Number(r.entries ?? 0), 0);
-  const riskDays = rows.filter(
-    (r) => Number(r.entries) >= 3 && (r.bad_day_ratio ?? 0) >= 0.4,
-  );
+  const riskDays = rows.filter((r) => Number(r.entries) >= 3 && (r.bad_day_ratio ?? 0) >= 0.4);
   return {
     rows,
     riskDays,
@@ -75,10 +73,7 @@ function summarizeSleep(row: SleepCorrelationRow | null) {
 
 function summarizeWork(rows: WorkStressRow[]) {
   const total = rows.reduce((acc, r) => acc + Number(r.occurrences ?? 0), 0);
-  const peakHour =
-    rows
-      .map((r) => r.peak_hour)
-      .filter((h): h is number => h != null)[0] ?? null;
+  const peakHour = rows.map((r) => r.peak_hour).filter((h): h is number => h != null)[0] ?? null;
   return {
     rows,
     totalOccurrences: total,
@@ -133,7 +128,10 @@ export const predictionService = {
         pattern_type: "recurring_stressors",
         payload: bundle.recurringStressors,
         confidence: bundle.recurringStressors.confidence,
-        sample_size: bundle.recurringStressors.rows.reduce((a, r) => a + Number(r.occurrences ?? 0), 0),
+        sample_size: bundle.recurringStressors.rows.reduce(
+          (a, r) => a + Number(r.occurrences ?? 0),
+          0,
+        ),
         window_days: windowDays,
       }),
       predictionRepository.saveSnapshot(supabase, userId, {

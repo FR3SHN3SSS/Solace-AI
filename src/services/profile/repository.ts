@@ -28,7 +28,9 @@ function coerce(row: Record<string, unknown> | null, userId: string): UserProfil
   for (const dim of PROFILE_DIMENSIONS) {
     const raw = row[dim];
     if (Array.isArray(raw)) {
-      out[dim] = raw.filter((t): t is TraitScore => !!t && typeof (t as TraitScore).label === "string");
+      out[dim] = raw.filter(
+        (t): t is TraitScore => !!t && typeof (t as TraitScore).label === "string",
+      );
     } else if (raw && typeof raw === "object") {
       // legacy shape - flatten
       out[dim] = Object.entries(raw as Record<string, unknown>).map(([label, v]) => ({

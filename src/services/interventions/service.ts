@@ -8,11 +8,17 @@ type SB = SupabaseClient<Database>;
 function computeEffectiveness(input: Partial<InterventionLogInput>): number | null {
   if (input.effectiveness_score != null) return input.effectiveness_score;
   const moodDelta =
-    input.mood_after != null && input.mood_before != null ? input.mood_after - input.mood_before : 0;
+    input.mood_after != null && input.mood_before != null
+      ? input.mood_after - input.mood_before
+      : 0;
   const stressDelta =
-    input.stress_after != null && input.stress_before != null ? input.stress_after - input.stress_before : 0;
+    input.stress_after != null && input.stress_before != null
+      ? input.stress_after - input.stress_before
+      : 0;
   const energyDelta =
-    input.energy_after != null && input.energy_before != null ? input.energy_after - input.energy_before : 0;
+    input.energy_after != null && input.energy_before != null
+      ? input.energy_after - input.energy_before
+      : 0;
   if (moodDelta === 0 && stressDelta === 0 && energyDelta === 0) return null;
   // Map deltas (roughly -9..+9 each) into a 0..10 score centered at 5.
   const raw = 5 + moodDelta * 0.6 - stressDelta * 0.6 + energyDelta * 0.3;

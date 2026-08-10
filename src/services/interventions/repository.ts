@@ -12,12 +12,41 @@ type SB = SupabaseClient<Database>;
 
 // The intervention_logs table is not yet in generated types; use loose casts.
 type LooseTable = {
-  insert: (r: unknown) => { select: (s: string) => { single: () => Promise<{ data: unknown; error: { message: string } | null }> } };
-  update: (r: unknown) => { eq: (c: string, v: unknown) => { eq: (c: string, v: unknown) => { select: (s: string) => { single: () => Promise<{ data: unknown; error: { message: string } | null }> } } } };
-  delete: () => { eq: (c: string, v: unknown) => { eq: (c: string, v: unknown) => Promise<{ error: { message: string } | null }> } };
+  insert: (r: unknown) => {
+    select: (s: string) => {
+      single: () => Promise<{ data: unknown; error: { message: string } | null }>;
+    };
+  };
+  update: (r: unknown) => {
+    eq: (
+      c: string,
+      v: unknown,
+    ) => {
+      eq: (
+        c: string,
+        v: unknown,
+      ) => {
+        select: (s: string) => {
+          single: () => Promise<{ data: unknown; error: { message: string } | null }>;
+        };
+      };
+    };
+  };
+  delete: () => {
+    eq: (
+      c: string,
+      v: unknown,
+    ) => { eq: (c: string, v: unknown) => Promise<{ error: { message: string } | null }> };
+  };
   select: (s: string) => {
-    eq: (c: string, v: unknown) => {
-      order: (col: string, o: { ascending: boolean }) => {
+    eq: (
+      c: string,
+      v: unknown,
+    ) => {
+      order: (
+        col: string,
+        o: { ascending: boolean },
+      ) => {
         limit: (n: number) => Promise<{ data: unknown; error: { message: string } | null }>;
       };
     };
@@ -25,7 +54,11 @@ type LooseTable = {
 };
 
 export const interventionRepository = {
-  async create(supabase: SB, userId: string, input: InterventionLogInput): Promise<InterventionLogRow> {
+  async create(
+    supabase: SB,
+    userId: string,
+    input: InterventionLogInput,
+  ): Promise<InterventionLogRow> {
     const row = {
       user_id: userId,
       intervention_label: input.intervention_label,
@@ -55,11 +88,22 @@ export const interventionRepository = {
     return data as InterventionLogRow;
   },
 
-  async update(supabase: SB, userId: string, id: string, patch: Partial<InterventionLogInput>): Promise<InterventionLogRow> {
+  async update(
+    supabase: SB,
+    userId: string,
+    id: string,
+    patch: Partial<InterventionLogInput>,
+  ): Promise<InterventionLogRow> {
     const row: Record<string, unknown> = { ...patch };
-    if (patch.intervention_label) row.normalized_label = normalizeInterventionLabel(patch.intervention_label);
+    if (patch.intervention_label)
+      row.normalized_label = normalizeInterventionLabel(patch.intervention_label);
     const table = supabase.from("intervention_logs" as never) as unknown as LooseTable;
-    const { data, error } = await table.update(row).eq("id", id).eq("user_id", userId).select("*").single();
+    const { data, error } = await table
+      .update(row)
+      .eq("id", id)
+      .eq("user_id", userId)
+      .select("*")
+      .single();
     if (error) throw new Error(error.message);
     return data as InterventionLogRow;
   },
@@ -87,12 +131,15 @@ export const interventionRepository = {
     opts: { sinceDays?: number; minSessions?: number; limit?: number } = {},
   ): Promise<InterventionRanking[]> {
     const since = new Date(Date.now() - (opts.sinceDays ?? 90) * 86400_000).toISOString();
-    const { data, error } = await supabase.rpc("intervention_effectiveness" as never, {
-      p_user_id: userId,
-      p_since: since,
-      p_min_sessions: opts.minSessions ?? 1,
-      p_limit: opts.limit ?? 25,
-    } as never);
+    const { data, error } = await supabase.rpc(
+      "intervention_effectiveness" as never,
+      {
+        p_user_id: userId,
+        p_since: since,
+        p_min_sessions: opts.minSessions ?? 1,
+        p_limit: opts.limit ?? 25,
+      } as never,
+    );
     if (error) throw new Error(error.message);
     return (data as unknown as InterventionRanking[]) ?? [];
   },
@@ -103,11 +150,14 @@ export const interventionRepository = {
     opts: { sinceDays?: number; minSessions?: number } = {},
   ): Promise<InterventionByTrigger[]> {
     const since = new Date(Date.now() - (opts.sinceDays ?? 90) * 86400_000).toISOString();
-    const { data, error } = await supabase.rpc("intervention_effectiveness_by_trigger" as never, {
-      p_user_id: userId,
-      p_since: since,
-      p_min_sessions: opts.minSessions ?? 1,
-    } as never);
+    const { data, error } = await supabase.rpc(
+      "intervention_effectiveness_by_trigger" as never,
+      {
+        p_user_id: userId,
+        p_since: since,
+        p_min_sessions: opts.minSessions ?? 1,
+      } as never,
+    );
     if (error) throw new Error(error.message);
     return (data as unknown as InterventionByTrigger[]) ?? [];
   },

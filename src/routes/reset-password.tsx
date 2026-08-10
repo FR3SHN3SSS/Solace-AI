@@ -24,9 +24,19 @@ function ResetPassword() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <form onSubmit={handleSubmit} className="glass w-full max-w-md rounded-3xl p-8">
         <h1 className="font-display text-3xl">Set a new password</h1>
-        <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
-          className="mt-6 w-full rounded-2xl border bg-background px-4 py-2.5 text-sm" placeholder="New password" />
-        <button disabled={loading} className="mt-4 w-full rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+        <input
+          type="password"
+          required
+          minLength={6}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="mt-6 w-full rounded-2xl border bg-background px-4 py-2.5 text-sm"
+          placeholder="New password"
+        />
+        <button
+          disabled={loading}
+          className="mt-4 w-full rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+        >
           Update password
         </button>
       </form>

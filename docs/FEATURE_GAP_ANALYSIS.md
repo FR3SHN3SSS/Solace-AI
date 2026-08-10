@@ -5,6 +5,7 @@ Current implementation vs. intended product. No source code, migrations, or conf
 ## Sources
 
 **Current implementation** (all verified against the actual repository at `/Users/praktanpulekar/Desktop/Solace Project docs/mindful-companion-main`):
+
 - `docs/PROJECT_STRUCTURE.md`, `docs/DEPENDENCY_GRAPH.md`, `docs/DATA_FLOW.md`, `docs/AI_FLOW.md`, `docs/DATABASE_DOCUMENTATION.md`
 - `docs/LOVABLE_MIGRATION_PLAN.md` — used in place of `docs/REPOSITORY_AUDIT.md` per user confirmation that this is the same document (it contains the KEEP/REFACTOR/REMOVE/UNKNOWN audit, updated for the in-progress Lovable-removal effort).
 - Direct verification against `src/`, `supabase/migrations/`, and `package.json` where the above docs left something ambiguous (grep checks for realtime, Husky, CI, Vercel config, OpenAI usage, streaming, rate limiting, audit logging, avatar/storage, Apple OAuth, email verification — see inline citations below).
@@ -327,7 +328,7 @@ Two of these files (`CURRENT_CODEBASE.md`, `PROJECT OVERVIEW.md`) explicitly ins
 
 ## 16. AI Prompt Architecture
 
-**Intended functionality** (`PROMPT_LIBRARY.md`): a **centralized prompt library**, explicitly stating *"Never hardcode prompts directly into application code."* Twelve named prompts are specified: System, Conversation, Memory Extraction, User Profile, Weekly Reflection, Recommendation, Journal Analysis, Mood Analysis, Goal Coaching, Habit Coach, Reflection, Notification — each with stated engineering principles (use retrieved memories, minimize hallucination, prefer structured/JSON output, respect privacy).
+**Intended functionality** (`PROMPT_LIBRARY.md`): a **centralized prompt library**, explicitly stating _"Never hardcode prompts directly into application code."_ Twelve named prompts are specified: System, Conversation, Memory Extraction, User Profile, Weekly Reflection, Recommendation, Journal Analysis, Mood Analysis, Goal Coaching, Habit Coach, Reflection, Notification — each with stated engineering principles (use retrieved memories, minimize hallucination, prefer structured/JSON output, respect privacy).
 
 **Current implementation**: 5 prompts exist across the codebase, **every one hardcoded as a TypeScript string constant directly inside application files**: `CBT_SYSTEM_PROMPT` (`src/ai/prompts/cbt.ts` — the one prompt that at least lives in a dedicated `prompts/` directory), the memory-extraction `SYSTEM` constant (`src/memory/extractor.ts`), the graph-extraction `SYSTEM` constant (`src/services/graph/extractor.ts` — not present in the spec's prompt list at all, a CBT/graph-specific addition beyond the intended design), the profile-delta `SYSTEM` constant (`src/services/profile/updater.ts`), and the weekly-insights `system` constant (inline inside `src/features/insights/functions.ts`, not even factored into its own file).
 
@@ -337,7 +338,7 @@ Two of these files (`CURRENT_CODEBASE.md`, `PROJECT OVERVIEW.md`) explicitly ins
 
 **Missing functionality**: 7 of the 12 spec'd prompts are entirely absent: **Recommendation, Journal Analysis, Mood Analysis, Goal Coaching, Habit Coach, standalone Reflection, Notification.** (The "Conversation Prompt" and "User Profile Prompt" are loosely covered by the coach's inline message assembly and the profile-delta prompt respectively, but neither is a discrete, reusable module.)
 
-**Technical debt**: This capability is classified **NEEDS REFACTOR** rather than merely "partial" because the existing prompts don't just fall short of the spec's *content* — their *location* directly contradicts the spec's explicit architectural rule. Adding any of the 7 missing prompts using the current pattern (another hardcoded constant in another file) would compound the violation rather than resolve it.
+**Technical debt**: This capability is classified **NEEDS REFACTOR** rather than merely "partial" because the existing prompts don't just fall short of the spec's _content_ — their _location_ directly contradicts the spec's explicit architectural rule. Adding any of the 7 missing prompts using the current pattern (another hardcoded constant in another file) would compound the violation rather than resolve it.
 
 **Dependencies**: This is a prerequisite for cleanly building §6 (Journal AI), §7 (Mood AI), §8 (Habit AI), §9 (Goal Coaching), §12 (Recommendation Engine), and §15 (Notification content) — all of them need a new prompt, and all of them are better served by fixing this first.
 
@@ -356,6 +357,7 @@ Two of these files (`CURRENT_CODEBASE.md`, `PROJECT OVERVIEW.md`) explicitly ins
 **Relevant files**: `supabase/migrations/*.sql` (7 files), `src/integrations/supabase/*`.
 
 **Missing functionality / discrepancies** (explicit, table-by-table):
+
 - **Naming differences for conceptually-matching tables**: `mood_logs` (spec) vs. `mood_entries` (actual); `chat_sessions`/`chat_messages` (spec) vs. `ai_conversations`/`ai_messages` (actual); `conversation_memory` (spec) vs. `memories` (actual — broader scope, not conversation-only); `embeddings` as a separate table (spec) vs. an `embedding` column on `memories` (actual — see §11).
 - **Tables the spec requires that don't exist**: `goals`, `goal_progress` (§9), `recommendations` (§12), `notifications` (§15), `weekly_reports` (§13), `analytics` (as a dedicated table — the closest analog, `prediction_snapshots`, has a different shape and purpose).
 - **Tables the actual implementation has that the spec doesn't mention**: `thought_records`, `exercise_progress`, `eg_nodes`, `eg_edges`, `user_profile_insights`, `intervention_logs`, `prediction_snapshots` — these represent CBT-specific and emotional-graph tooling that goes beyond the generic "Personal Intelligence Platform" schema the intended docs describe. This is not necessarily a problem (the current app is more clinically specialized than the generic spec), but it is a real divergence worth naming.
@@ -391,7 +393,7 @@ Two of these files (`CURRENT_CODEBASE.md`, `PROJECT OVERVIEW.md`) explicitly ins
 
 ## 19. Testing
 
-**Intended functionality** (`TESTING_STRATEGY.md`): unit tests, component tests, integration tests, AI prompt tests, regression tests, performance tests, security tests, end-to-end tests — *"every feature should include tests before merge."*
+**Intended functionality** (`TESTING_STRATEGY.md`): unit tests, component tests, integration tests, AI prompt tests, regression tests, performance tests, security tests, end-to-end tests — _"every feature should include tests before merge."_
 
 **Current implementation**: None. Confirmed: no test runner (Vitest/Jest/Playwright/etc.) appears in `package.json` dependencies or devDependencies; no `__tests__` directories or `*.test.ts`/`*.spec.ts` files exist anywhere in `src/`.
 
@@ -435,28 +437,28 @@ Two of these files (`CURRENT_CODEBASE.md`, `PROJECT OVERVIEW.md`) explicitly ins
 
 Estimated against each feature's own intended sub-requirements (not a codebase-wide percentage) — qualitative, not derived from a formula:
 
-| Feature | Status | Rough completion |
-|---|---|---|
-| Authentication | PARTIALLY IMPLEMENTED | ~75% (core flows solid; Apple OAuth + email-verification confirmation missing/unverified) |
-| User Profile | PARTIALLY IMPLEMENTED | ~50% (edit/preferences work; avatar upload absent) |
-| Dashboard | PARTIALLY IMPLEMENTED | ~35% (1 of 6 spec'd components present) |
-| AI Chat | PARTIALLY IMPLEMENTED | ~65% (core loop works; streaming + provider/ADR conflict outstanding) |
-| Conversation History | COMPLETE | 100% |
-| Journaling | PARTIALLY IMPLEMENTED | ~35% (CRUD-lite; zero AI features) |
-| Mood Tracking | PARTIALLY IMPLEMENTED | ~55% (logging/charts solid; AI insights unwired) |
-| Habit Tracking | PARTIALLY IMPLEMENTED | ~40% (create/log work; no streaks, analytics, or AI) |
-| Goal Tracking | NOT IMPLEMENTED | ~5% (a static onboarding field only) |
-| Memory Engine | PARTIALLY IMPLEMENTED | ~80% (most complete subsystem; pruning missing) |
-| Embeddings / Semantic Retrieval | PARTIALLY IMPLEMENTED | ~60% (works for one use case; architecture diverges from spec, not extended elsewhere) |
-| Recommendation Engine | NOT IMPLEMENTED | ~10% (a differently-scoped, unreachable backend exists) |
-| Weekly Reflections | PARTIALLY IMPLEMENTED | ~60% (real and reachable; missing habit/goal data + persistence) |
-| Analytics | PARTIALLY IMPLEMENTED | ~40% (mood/weekly insights reachable; prediction/graph analytics built but unreachable; habit/goal analytics absent) |
-| Notifications | NOT IMPLEMENTED | 0% (field captured, nothing else exists) |
-| AI Prompt Architecture | NEEDS REFACTOR | ~35% (5 of 12 prompts exist, all mis-located per spec's own rule) |
-| Database Architecture | NEEDS REFACTOR | ~60% (solid RLS/schema for what exists; several spec'd tables absent, naming diverges) |
-| Security | PARTIALLY IMPLEMENTED | ~55% (Auth/RLS strong; rate limiting, audit logs absent) |
-| Testing | NOT IMPLEMENTED | 0% |
-| Deployment | NOT IMPLEMENTED | 0% |
+| Feature                         | Status                | Rough completion                                                                                                     |
+| ------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Authentication                  | PARTIALLY IMPLEMENTED | ~75% (core flows solid; Apple OAuth + email-verification confirmation missing/unverified)                            |
+| User Profile                    | PARTIALLY IMPLEMENTED | ~50% (edit/preferences work; avatar upload absent)                                                                   |
+| Dashboard                       | PARTIALLY IMPLEMENTED | ~35% (1 of 6 spec'd components present)                                                                              |
+| AI Chat                         | PARTIALLY IMPLEMENTED | ~65% (core loop works; streaming + provider/ADR conflict outstanding)                                                |
+| Conversation History            | COMPLETE              | 100%                                                                                                                 |
+| Journaling                      | PARTIALLY IMPLEMENTED | ~35% (CRUD-lite; zero AI features)                                                                                   |
+| Mood Tracking                   | PARTIALLY IMPLEMENTED | ~55% (logging/charts solid; AI insights unwired)                                                                     |
+| Habit Tracking                  | PARTIALLY IMPLEMENTED | ~40% (create/log work; no streaks, analytics, or AI)                                                                 |
+| Goal Tracking                   | NOT IMPLEMENTED       | ~5% (a static onboarding field only)                                                                                 |
+| Memory Engine                   | PARTIALLY IMPLEMENTED | ~80% (most complete subsystem; pruning missing)                                                                      |
+| Embeddings / Semantic Retrieval | PARTIALLY IMPLEMENTED | ~60% (works for one use case; architecture diverges from spec, not extended elsewhere)                               |
+| Recommendation Engine           | NOT IMPLEMENTED       | ~10% (a differently-scoped, unreachable backend exists)                                                              |
+| Weekly Reflections              | PARTIALLY IMPLEMENTED | ~60% (real and reachable; missing habit/goal data + persistence)                                                     |
+| Analytics                       | PARTIALLY IMPLEMENTED | ~40% (mood/weekly insights reachable; prediction/graph analytics built but unreachable; habit/goal analytics absent) |
+| Notifications                   | NOT IMPLEMENTED       | 0% (field captured, nothing else exists)                                                                             |
+| AI Prompt Architecture          | NEEDS REFACTOR        | ~35% (5 of 12 prompts exist, all mis-located per spec's own rule)                                                    |
+| Database Architecture           | NEEDS REFACTOR        | ~60% (solid RLS/schema for what exists; several spec'd tables absent, naming diverges)                               |
+| Security                        | PARTIALLY IMPLEMENTED | ~55% (Auth/RLS strong; rate limiting, audit logs absent)                                                             |
+| Testing                         | NOT IMPLEMENTED       | 0%                                                                                                                   |
+| Deployment                      | NOT IMPLEMENTED       | 0%                                                                                                                   |
 
 ## 2. Critical Blockers
 
@@ -521,38 +523,38 @@ No refactor or new infrastructure required — the current architecture already 
 
 **P0 = blocking · P1 = critical MVP · P2 = important MVP · P3 = post-MVP**
 
-| # | Priority | Item | Related section |
-|---|---|---|---|
-| 1 | P0 | Finish consolidating all AI call sites onto one provider (currently Gemini + Lovable's gateway simultaneously) | §4, §10 |
-| 2 | P0 | Decide and configure a real deployment target; finish removing Lovable build-tooling coupling (`vite.config.ts`, `package.json`) | §20 |
-| 3 | P0 | Stop committing `.env`; rotate the Supabase key as a precaution | §18 |
-| 4 | P0 | Stand up minimal CI (lint/typecheck/build on every change) | §20 |
-| 5 | P1 | Build a centralized AI prompt library module; migrate the 5 existing hardcoded prompts into it | §16 |
-| 6 | P1 | Implement Goal Tracking end-to-end (schema, CRUD, UI) | §9 |
-| 7 | P1 | Build a real LLM-driven Recommendation Engine per `PROMPT_LIBRARY.md`'s Recommendation Prompt | §12 |
-| 8 | P1 | Wire Weekly Insights (and, once built, Recommendations) onto the Dashboard | §3 |
-| 9 | P1 | Add journal edit + search | §6 |
-| 10 | P1 | Add Journal AI (emotion/topic extraction, populate `themes`/`detected_mood`) | §6 |
-| 11 | P1 | Wire prediction/graph analytics (mood pattern detection, triggers) into a reachable UI | §7, §14 |
-| 12 | P1 | Add habit streak computation, habit analytics view, and a Habit Coach Prompt | §8 |
-| 13 | P1 | Add Apple OAuth | §1 |
-| 14 | P1 | Implement memory pruning/archival | §10 |
-| 15 | P1 | Deliver basic reminder notifications for the existing `reminder_time` field | §15 |
-| 16 | P2 | Add avatar upload (Storage bucket + policy + UI) | §2 |
-| 17 | P2 | Add streaming AI chat responses | §4 |
-| 18 | P2 | Persist Weekly (and add Monthly) reports instead of compute-on-demand only | §13 |
-| 19 | P2 | Add rate limiting on AI endpoints | §18 |
-| 20 | P2 | Extend input validation to the direct-client (Pattern B) routes | §18 |
-| 21 | P2 | Add audit logging for sensitive actions | §18 |
-| 22 | P2 | Install a test runner; write first tests for RLS, crisis detection, and memory reranking | §19 |
-| 23 | P2 | Resolve the embeddings-architecture discrepancy (column vs. dedicated table) before extending RAG further | §11 |
-| 24 | P2 | Confirm/align Supabase email-verification setting with intended flow | §1 |
-| 25 | P3 | Voice conversations | `ROADMAP.md` Phase 5 |
-| 26 | P3 | Calendar integration | `ROADMAP.md` Phase 5 |
-| 27 | P3 | Apple Health / Google Fit / wearables integration | `ROADMAP.md` Phase 5 |
-| 28 | P3 | Offline mode | `MVP_CHECKLIST.md` stretch goals |
-| 29 | P3 | Mobile apps (iOS/Android) | `ROADMAP.md` Phase 5 |
-| 30 | P3 | Multi-language support | `MVP_CHECKLIST.md` stretch goals |
-| 31 | P3 | Team/family accounts | `MVP_CHECKLIST.md` stretch goals |
-| 32 | P3 | Predictive intervention engine, advanced personalization, multi-agent orchestration | `ROADMAP.md` Phase 6 |
-| 33 | P3 | Public API | `MVP_CHECKLIST.md` stretch goals |
+| #   | Priority | Item                                                                                                                             | Related section                  |
+| --- | -------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 1   | P0       | Finish consolidating all AI call sites onto one provider (currently Gemini + Lovable's gateway simultaneously)                   | §4, §10                          |
+| 2   | P0       | Decide and configure a real deployment target; finish removing Lovable build-tooling coupling (`vite.config.ts`, `package.json`) | §20                              |
+| 3   | P0       | Stop committing `.env`; rotate the Supabase key as a precaution                                                                  | §18                              |
+| 4   | P0       | Stand up minimal CI (lint/typecheck/build on every change)                                                                       | §20                              |
+| 5   | P1       | Build a centralized AI prompt library module; migrate the 5 existing hardcoded prompts into it                                   | §16                              |
+| 6   | P1       | Implement Goal Tracking end-to-end (schema, CRUD, UI)                                                                            | §9                               |
+| 7   | P1       | Build a real LLM-driven Recommendation Engine per `PROMPT_LIBRARY.md`'s Recommendation Prompt                                    | §12                              |
+| 8   | P1       | Wire Weekly Insights (and, once built, Recommendations) onto the Dashboard                                                       | §3                               |
+| 9   | P1       | Add journal edit + search                                                                                                        | §6                               |
+| 10  | P1       | Add Journal AI (emotion/topic extraction, populate `themes`/`detected_mood`)                                                     | §6                               |
+| 11  | P1       | Wire prediction/graph analytics (mood pattern detection, triggers) into a reachable UI                                           | §7, §14                          |
+| 12  | P1       | Add habit streak computation, habit analytics view, and a Habit Coach Prompt                                                     | §8                               |
+| 13  | P1       | Add Apple OAuth                                                                                                                  | §1                               |
+| 14  | P1       | Implement memory pruning/archival                                                                                                | §10                              |
+| 15  | P1       | Deliver basic reminder notifications for the existing `reminder_time` field                                                      | §15                              |
+| 16  | P2       | Add avatar upload (Storage bucket + policy + UI)                                                                                 | §2                               |
+| 17  | P2       | Add streaming AI chat responses                                                                                                  | §4                               |
+| 18  | P2       | Persist Weekly (and add Monthly) reports instead of compute-on-demand only                                                       | §13                              |
+| 19  | P2       | Add rate limiting on AI endpoints                                                                                                | §18                              |
+| 20  | P2       | Extend input validation to the direct-client (Pattern B) routes                                                                  | §18                              |
+| 21  | P2       | Add audit logging for sensitive actions                                                                                          | §18                              |
+| 22  | P2       | Install a test runner; write first tests for RLS, crisis detection, and memory reranking                                         | §19                              |
+| 23  | P2       | Resolve the embeddings-architecture discrepancy (column vs. dedicated table) before extending RAG further                        | §11                              |
+| 24  | P2       | Confirm/align Supabase email-verification setting with intended flow                                                             | §1                               |
+| 25  | P3       | Voice conversations                                                                                                              | `ROADMAP.md` Phase 5             |
+| 26  | P3       | Calendar integration                                                                                                             | `ROADMAP.md` Phase 5             |
+| 27  | P3       | Apple Health / Google Fit / wearables integration                                                                                | `ROADMAP.md` Phase 5             |
+| 28  | P3       | Offline mode                                                                                                                     | `MVP_CHECKLIST.md` stretch goals |
+| 29  | P3       | Mobile apps (iOS/Android)                                                                                                        | `ROADMAP.md` Phase 5             |
+| 30  | P3       | Multi-language support                                                                                                           | `MVP_CHECKLIST.md` stretch goals |
+| 31  | P3       | Team/family accounts                                                                                                             | `MVP_CHECKLIST.md` stretch goals |
+| 32  | P3       | Predictive intervention engine, advanced personalization, multi-agent orchestration                                              | `ROADMAP.md` Phase 6             |
+| 33  | P3       | Public API                                                                                                                       | `MVP_CHECKLIST.md` stretch goals |

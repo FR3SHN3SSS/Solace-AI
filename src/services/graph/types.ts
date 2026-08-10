@@ -1,10 +1,5 @@
 export type EgNodeType =
-  | "mood"
-  | "trigger"
-  | "distortion"
-  | "behavior"
-  | "intervention"
-  | "outcome";
+  "mood" | "trigger" | "distortion" | "behavior" | "intervention" | "outcome";
 
 export type EgEdgeRelation =
   | "triggered"

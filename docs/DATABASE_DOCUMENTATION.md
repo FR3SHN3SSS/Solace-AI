@@ -174,23 +174,23 @@ erDiagram
 
 15 tables exist in `public`, defined across 7 migration files, all with RLS enabled and an identical ownership policy shape:
 
-| Table | Migration | Purpose |
-|---|---|---|
-| `profiles` | `20260714213314` | One row per user; onboarding/preference data |
-| `mood_entries` | `20260714213314` | Mood check-ins |
-| `journal_entries` | `20260714213314` | Free-text journal entries |
-| `thought_records` | `20260714213314` | CBT thought-record worksheets |
-| `habits` | `20260714213314` | User-defined habits |
-| `habit_logs` | `20260714213314` | Per-day habit completion |
-| `exercise_progress` | `20260714213314` | Completed CBT/breathing exercises |
-| `ai_conversations` | `20260714213314` | Coach chat threads |
-| `ai_messages` | `20260714213314` | Coach chat messages |
-| `memories` | `20260716193926` | Long-term semantic memory (pgvector) |
-| `eg_nodes` | `20260717140233` | Emotional-knowledge-graph nodes |
-| `eg_edges` | `20260717140233` | Emotional-knowledge-graph edges |
-| `user_profile_insights` | `20260717141433` | Evolving psychographic profile |
-| `intervention_logs` | `20260718081240` | Coping-intervention effectiveness logs |
-| `prediction_snapshots` | `20260718081723` | Cached prediction-pattern results |
+| Table                   | Migration        | Purpose                                      |
+| ----------------------- | ---------------- | -------------------------------------------- |
+| `profiles`              | `20260714213314` | One row per user; onboarding/preference data |
+| `mood_entries`          | `20260714213314` | Mood check-ins                               |
+| `journal_entries`       | `20260714213314` | Free-text journal entries                    |
+| `thought_records`       | `20260714213314` | CBT thought-record worksheets                |
+| `habits`                | `20260714213314` | User-defined habits                          |
+| `habit_logs`            | `20260714213314` | Per-day habit completion                     |
+| `exercise_progress`     | `20260714213314` | Completed CBT/breathing exercises            |
+| `ai_conversations`      | `20260714213314` | Coach chat threads                           |
+| `ai_messages`           | `20260714213314` | Coach chat messages                          |
+| `memories`              | `20260716193926` | Long-term semantic memory (pgvector)         |
+| `eg_nodes`              | `20260717140233` | Emotional-knowledge-graph nodes              |
+| `eg_edges`              | `20260717140233` | Emotional-knowledge-graph edges              |
+| `user_profile_insights` | `20260717141433` | Evolving psychographic profile               |
+| `intervention_logs`     | `20260718081240` | Coping-intervention effectiveness logs       |
+| `prediction_snapshots`  | `20260718081723` | Cached prediction-pattern results            |
 
 ---
 
@@ -202,20 +202,20 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default | Notes |
-|---|---|---|---|---|
-| `id` | `uuid` | NOT NULL | — | PK; FK → `auth.users(id)` ON DELETE CASCADE |
-| `preferred_name` | `text` | NULL | — | |
-| `age` | `int` | NULL | — | |
-| `goals` | `text[]` | NULL | `'{}'` | |
-| `experience` | `text` | NULL | — | |
-| `reminder_time` | `text` | NULL | — | free-text, not a `time` type |
-| `ai_tone` | `text` | NULL | `'gentle'` | no CHECK/enum constraint despite the UI offering exactly 4 fixed values |
-| `onboarded` | `boolean` | NOT NULL | `false` | |
-| `streak` | `int` | NOT NULL | `0` | column exists but is never written to by any application code (verified: no `UPDATE profiles SET streak` anywhere in `src/`) |
-| `last_check_in` | `date` | NULL | — | same as `streak` — never written to |
-| `created_at` | `timestamptz` | NOT NULL | `now()` | |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` | maintained by `profiles_updated` trigger |
+| Column           | Type          | Nullable | Default    | Notes                                                                                                                        |
+| ---------------- | ------------- | -------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `uuid`        | NOT NULL | —          | PK; FK → `auth.users(id)` ON DELETE CASCADE                                                                                  |
+| `preferred_name` | `text`        | NULL     | —          |                                                                                                                              |
+| `age`            | `int`         | NULL     | —          |                                                                                                                              |
+| `goals`          | `text[]`      | NULL     | `'{}'`     |                                                                                                                              |
+| `experience`     | `text`        | NULL     | —          |                                                                                                                              |
+| `reminder_time`  | `text`        | NULL     | —          | free-text, not a `time` type                                                                                                 |
+| `ai_tone`        | `text`        | NULL     | `'gentle'` | no CHECK/enum constraint despite the UI offering exactly 4 fixed values                                                      |
+| `onboarded`      | `boolean`     | NOT NULL | `false`    |                                                                                                                              |
+| `streak`         | `int`         | NOT NULL | `0`        | column exists but is never written to by any application code (verified: no `UPDATE profiles SET streak` anywhere in `src/`) |
+| `last_check_in`  | `date`        | NULL     | —          | same as `streak` — never written to                                                                                          |
+| `created_at`     | `timestamptz` | NOT NULL | `now()`    |                                                                                                                              |
+| `updated_at`     | `timestamptz` | NOT NULL | `now()`    | maintained by `profiles_updated` trigger                                                                                     |
 
 **Relationships**: `id` → `auth.users.id` (1:1, cascade delete). No other table has a direct FK to `profiles`.
 
@@ -229,7 +229,7 @@ erDiagram
 
 **Used by (features)**: Authentication (row auto-created on signup), Onboarding, Dashboard (read), Settings (read/update), AI Chat (`ai_tone` read inline in `coach.$id.tsx`), the `_authenticated` route guard (`onboarded` check).
 
-**Repository/service files**: **none** — accessed exclusively via direct `supabase.from("profiles")` calls in `src/routes/_authenticated/{dashboard,settings,route}.tsx`, `src/routes/onboarding.tsx`, `src/routes/_authenticated/coach.$id.tsx`. No `profileRepository`-style file exists for this table (not to be confused with `src/services/profile/repository.ts`, which is for the *separate* `user_profile_insights` table).
+**Repository/service files**: **none** — accessed exclusively via direct `supabase.from("profiles")` calls in `src/routes/_authenticated/{dashboard,settings,route}.tsx`, `src/routes/onboarding.tsx`, `src/routes/_authenticated/coach.$id.tsx`. No `profileRepository`-style file exists for this table (not to be confused with `src/services/profile/repository.ts`, which is for the _separate_ `user_profile_insights` table).
 
 ---
 
@@ -239,17 +239,17 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK → `auth.users.id` CASCADE) |
-| `mood` | `int` | NOT NULL | — |
-| `energy` | `int` | NULL | — |
-| `sleep` | `int` | NULL | — |
-| `stress` | `int` | NULL | — |
-| `emotions` | `text[]` | NULL | `'{}'` |
-| `notes` | `text` | NULL | — |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
+| Column       | Type          | Nullable | Default                          |
+| ------------ | ------------- | -------- | -------------------------------- |
+| `id`         | `uuid`        | NOT NULL | `gen_random_uuid()` (PK)         |
+| `user_id`    | `uuid`        | NOT NULL | — (FK → `auth.users.id` CASCADE) |
+| `mood`       | `int`         | NOT NULL | —                                |
+| `energy`     | `int`         | NULL     | —                                |
+| `sleep`      | `int`         | NULL     | —                                |
+| `stress`     | `int`         | NULL     | —                                |
+| `emotions`   | `text[]`      | NULL     | `'{}'`                           |
+| `notes`      | `text`        | NULL     | —                                |
+| `created_at` | `timestamptz` | NOT NULL | `now()`                          |
 
 **Relationships**: `user_id` → `auth.users.id`. No `updated_at` column — entries are treated as immutable/append-only in the schema (though the app never actually issues an `UPDATE` against this table either).
 
@@ -271,16 +271,16 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `title` | `text` | NULL | — |
-| `content` | `text` | NOT NULL | — |
-| `themes` | `text[]` | NULL | `'{}'` |
-| `detected_mood` | `text` | NULL | — |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` |
+| Column          | Type          | Nullable | Default                  |
+| --------------- | ------------- | -------- | ------------------------ |
+| `id`            | `uuid`        | NOT NULL | `gen_random_uuid()` (PK) |
+| `user_id`       | `uuid`        | NOT NULL | — (FK CASCADE)           |
+| `title`         | `text`        | NULL     | —                        |
+| `content`       | `text`        | NOT NULL | —                        |
+| `themes`        | `text[]`      | NULL     | `'{}'`                   |
+| `detected_mood` | `text`        | NULL     | —                        |
+| `created_at`    | `timestamptz` | NOT NULL | `now()`                  |
+| `updated_at`    | `timestamptz` | NOT NULL | `now()`                  |
 
 **Relationships**: `user_id` → `auth.users.id`.
 
@@ -304,21 +304,21 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `situation` | `text` | NOT NULL | — |
-| `automatic_thought` | `text` | NOT NULL | — |
-| `emotion` | `text` | NULL | — |
-| `emotion_intensity` | `int` | NULL | — |
-| `evidence_for` | `text` | NULL | — |
-| `evidence_against` | `text` | NULL | — |
-| `alternative_thought` | `text` | NULL | — |
-| `new_emotion` | `text` | NULL | — |
-| `new_intensity` | `int` | NULL | — |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` |
+| Column                | Type          | Nullable | Default                  |
+| --------------------- | ------------- | -------- | ------------------------ |
+| `id`                  | `uuid`        | NOT NULL | `gen_random_uuid()` (PK) |
+| `user_id`             | `uuid`        | NOT NULL | — (FK CASCADE)           |
+| `situation`           | `text`        | NOT NULL | —                        |
+| `automatic_thought`   | `text`        | NOT NULL | —                        |
+| `emotion`             | `text`        | NULL     | —                        |
+| `emotion_intensity`   | `int`         | NULL     | —                        |
+| `evidence_for`        | `text`        | NULL     | —                        |
+| `evidence_against`    | `text`        | NULL     | —                        |
+| `alternative_thought` | `text`        | NULL     | —                        |
+| `new_emotion`         | `text`        | NULL     | —                        |
+| `new_intensity`       | `int`         | NULL     | —                        |
+| `created_at`          | `timestamptz` | NOT NULL | `now()`                  |
+| `updated_at`          | `timestamptz` | NOT NULL | `now()`                  |
 
 **Relationships**: `user_id` → `auth.users.id`.
 
@@ -342,15 +342,15 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `name` | `text` | NOT NULL | — |
-| `icon` | `text` | NULL | — |
-| `target_per_week` | `int` | NULL | `7` |
-| `archived` | `boolean` | NOT NULL | `false` |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
+| Column            | Type          | Nullable | Default                  |
+| ----------------- | ------------- | -------- | ------------------------ |
+| `id`              | `uuid`        | NOT NULL | `gen_random_uuid()` (PK) |
+| `user_id`         | `uuid`        | NOT NULL | — (FK CASCADE)           |
+| `name`            | `text`        | NOT NULL | —                        |
+| `icon`            | `text`        | NULL     | —                        |
+| `target_per_week` | `int`         | NULL     | `7`                      |
+| `archived`        | `boolean`     | NOT NULL | `false`                  |
+| `created_at`      | `timestamptz` | NOT NULL | `now()`                  |
 
 **Relationships**: `user_id` → `auth.users.id`; referenced by `habit_logs.habit_id`.
 
@@ -372,13 +372,13 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE to `auth.users`) |
-| `habit_id` | `uuid` | NOT NULL | — (FK CASCADE to `habits.id`) |
-| `logged_on` | `date` | NOT NULL | `CURRENT_DATE` |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
+| Column       | Type          | Nullable | Default                        |
+| ------------ | ------------- | -------- | ------------------------------ |
+| `id`         | `uuid`        | NOT NULL | `gen_random_uuid()` (PK)       |
+| `user_id`    | `uuid`        | NOT NULL | — (FK CASCADE to `auth.users`) |
+| `habit_id`   | `uuid`        | NOT NULL | — (FK CASCADE to `habits.id`)  |
+| `logged_on`  | `date`        | NOT NULL | `CURRENT_DATE`                 |
+| `created_at` | `timestamptz` | NOT NULL | `now()`                        |
 
 **Relationships**: `user_id` → `auth.users.id`; `habit_id` → `habits.id` (cascade delete — deleting a habit row would delete its logs, though the app never hard-deletes habits, only archives them).
 
@@ -400,13 +400,13 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `exercise_slug` | `text` | NOT NULL | — |
-| `completed_at` | `timestamptz` | NOT NULL | `now()` |
-| `reflection` | `text` | NULL | — |
+| Column          | Type          | Nullable | Default                  |
+| --------------- | ------------- | -------- | ------------------------ |
+| `id`            | `uuid`        | NOT NULL | `gen_random_uuid()` (PK) |
+| `user_id`       | `uuid`        | NOT NULL | — (FK CASCADE)           |
+| `exercise_slug` | `text`        | NOT NULL | —                        |
+| `completed_at`  | `timestamptz` | NOT NULL | `now()`                  |
+| `reflection`    | `text`        | NULL     | —                        |
 
 **Relationships**: `user_id` → `auth.users.id`. `exercise_slug` is a free-text string matched against the static catalog in `src/lib/exercises.ts` at the application layer — **there is no FK or CHECK constraint tying it to a fixed set of valid slugs**.
 
@@ -428,13 +428,13 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `title` | `text` | NOT NULL | `'New session'` |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` |
+| Column       | Type          | Nullable | Default                  |
+| ------------ | ------------- | -------- | ------------------------ |
+| `id`         | `uuid`        | NOT NULL | `gen_random_uuid()` (PK) |
+| `user_id`    | `uuid`        | NOT NULL | — (FK CASCADE)           |
+| `title`      | `text`        | NOT NULL | `'New session'`          |
+| `created_at` | `timestamptz` | NOT NULL | `now()`                  |
+| `updated_at` | `timestamptz` | NOT NULL | `now()`                  |
 
 **Relationships**: `user_id` → `auth.users.id`; referenced by `ai_messages.conversation_id`.
 
@@ -458,14 +458,14 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `conversation_id` | `uuid` | NOT NULL | — (FK CASCADE to `ai_conversations.id`) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE to `auth.users.id`) |
-| `role` | `text` | NOT NULL | — |
-| `content` | `text` | NOT NULL | — |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
+| Column            | Type          | Nullable | Default                                 |
+| ----------------- | ------------- | -------- | --------------------------------------- |
+| `id`              | `uuid`        | NOT NULL | `gen_random_uuid()` (PK)                |
+| `conversation_id` | `uuid`        | NOT NULL | — (FK CASCADE to `ai_conversations.id`) |
+| `user_id`         | `uuid`        | NOT NULL | — (FK CASCADE to `auth.users.id`)       |
+| `role`            | `text`        | NOT NULL | —                                       |
+| `content`         | `text`        | NOT NULL | —                                       |
+| `created_at`      | `timestamptz` | NOT NULL | `now()`                                 |
 
 **Relationships**: `conversation_id` → `ai_conversations.id`; `user_id` → `auth.users.id`.
 
@@ -487,23 +487,23 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `category` | `memory_category` (enum) | NOT NULL | — |
-| `content` | `text` | NOT NULL | — |
-| `summary` | `text` | NULL | — |
-| `importance` | `smallint` | NOT NULL | `3` |
-| `source` | `text` | NOT NULL | `'coach'` |
-| `source_ref` | `uuid` | NULL | — (no FK — not constrained to any specific table since it can reference either an `ai_conversations.id` or a manual-source marker) |
-| `metadata` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `embedding` | `vector(3072)` | NULL | — |
-| `last_used_at` | `timestamptz` | NULL | — |
-| `use_count` | `int` | NOT NULL | `0` |
-| `archived` | `boolean` | NOT NULL | `false` |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` |
+| Column         | Type                     | Nullable | Default                                                                                                                            |
+| -------------- | ------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `id`           | `uuid`                   | NOT NULL | `gen_random_uuid()` (PK)                                                                                                           |
+| `user_id`      | `uuid`                   | NOT NULL | — (FK CASCADE)                                                                                                                     |
+| `category`     | `memory_category` (enum) | NOT NULL | —                                                                                                                                  |
+| `content`      | `text`                   | NOT NULL | —                                                                                                                                  |
+| `summary`      | `text`                   | NULL     | —                                                                                                                                  |
+| `importance`   | `smallint`               | NOT NULL | `3`                                                                                                                                |
+| `source`       | `text`                   | NOT NULL | `'coach'`                                                                                                                          |
+| `source_ref`   | `uuid`                   | NULL     | — (no FK — not constrained to any specific table since it can reference either an `ai_conversations.id` or a manual-source marker) |
+| `metadata`     | `jsonb`                  | NOT NULL | `'{}'::jsonb`                                                                                                                      |
+| `embedding`    | `vector(3072)`           | NULL     | —                                                                                                                                  |
+| `last_used_at` | `timestamptz`            | NULL     | —                                                                                                                                  |
+| `use_count`    | `int`                    | NOT NULL | `0`                                                                                                                                |
+| `archived`     | `boolean`                | NOT NULL | `false`                                                                                                                            |
+| `created_at`   | `timestamptz`            | NOT NULL | `now()`                                                                                                                            |
+| `updated_at`   | `timestamptz`            | NOT NULL | `now()`                                                                                                                            |
 
 **Enum `memory_category`**: `life_event`, `goal`, `relationship`, `routine`, `trigger`, `coping_strategy`, `preference`.
 
@@ -529,21 +529,21 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `type` | `eg_node_type` (enum) | NOT NULL | — |
-| `label` | `text` | NOT NULL | — |
-| `normalized_label` | `text` | NOT NULL | — |
-| `intensity` | `smallint` | NULL | — |
-| `valence` | `smallint` | NULL | — |
-| `properties` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `conversation_id` | `uuid` | NULL | — (no FK — not constrained to `ai_conversations.id`) |
-| `message_id` | `uuid` | NULL | — (no FK) |
-| `occurred_at` | `timestamptz` | NOT NULL | `now()` |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` |
+| Column             | Type                  | Nullable | Default                                              |
+| ------------------ | --------------------- | -------- | ---------------------------------------------------- |
+| `id`               | `uuid`                | NOT NULL | `gen_random_uuid()` (PK)                             |
+| `user_id`          | `uuid`                | NOT NULL | — (FK CASCADE)                                       |
+| `type`             | `eg_node_type` (enum) | NOT NULL | —                                                    |
+| `label`            | `text`                | NOT NULL | —                                                    |
+| `normalized_label` | `text`                | NOT NULL | —                                                    |
+| `intensity`        | `smallint`            | NULL     | —                                                    |
+| `valence`          | `smallint`            | NULL     | —                                                    |
+| `properties`       | `jsonb`               | NOT NULL | `'{}'::jsonb`                                        |
+| `conversation_id`  | `uuid`                | NULL     | — (no FK — not constrained to `ai_conversations.id`) |
+| `message_id`       | `uuid`                | NULL     | — (no FK)                                            |
+| `occurred_at`      | `timestamptz`         | NOT NULL | `now()`                                              |
+| `created_at`       | `timestamptz`         | NOT NULL | `now()`                                              |
+| `updated_at`       | `timestamptz`         | NOT NULL | `now()`                                              |
 
 **Enum `eg_node_type`**: `mood`, `trigger`, `distortion`, `behavior`, `intervention`, `outcome`.
 
@@ -569,21 +569,21 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `source_id` | `uuid` | NOT NULL | — (FK CASCADE to `eg_nodes.id`) |
-| `target_id` | `uuid` | NOT NULL | — (FK CASCADE to `eg_nodes.id`) |
-| `relation` | `eg_edge_relation` (enum) | NOT NULL | — |
-| `weight` | `real` | NOT NULL | `1.0` |
-| `recovery_minutes` | `int` | NULL | — |
-| `properties` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `conversation_id` | `uuid` | NULL | — (unconstrained) |
-| `message_id` | `uuid` | NULL | — (unconstrained) |
-| `occurred_at` | `timestamptz` | NOT NULL | `now()` |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` |
+| Column             | Type                      | Nullable | Default                         |
+| ------------------ | ------------------------- | -------- | ------------------------------- |
+| `id`               | `uuid`                    | NOT NULL | `gen_random_uuid()` (PK)        |
+| `user_id`          | `uuid`                    | NOT NULL | — (FK CASCADE)                  |
+| `source_id`        | `uuid`                    | NOT NULL | — (FK CASCADE to `eg_nodes.id`) |
+| `target_id`        | `uuid`                    | NOT NULL | — (FK CASCADE to `eg_nodes.id`) |
+| `relation`         | `eg_edge_relation` (enum) | NOT NULL | —                               |
+| `weight`           | `real`                    | NOT NULL | `1.0`                           |
+| `recovery_minutes` | `int`                     | NULL     | —                               |
+| `properties`       | `jsonb`                   | NOT NULL | `'{}'::jsonb`                   |
+| `conversation_id`  | `uuid`                    | NULL     | — (unconstrained)               |
+| `message_id`       | `uuid`                    | NULL     | — (unconstrained)               |
+| `occurred_at`      | `timestamptz`             | NOT NULL | `now()`                         |
+| `created_at`       | `timestamptz`             | NOT NULL | `now()`                         |
+| `updated_at`       | `timestamptz`             | NOT NULL | `now()`                         |
 
 **Enum `eg_edge_relation`**: `triggered`, `led_to`, `addressed_by`, `resulted_in`, `followed_by`, `co_occurred`, `used_for`.
 
@@ -609,22 +609,22 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `user_id` | `uuid` | NOT NULL | — (PK; FK CASCADE to `auth.users.id`) |
-| `personality` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `communication_style` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `resilience` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `stress_patterns` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `emotional_tendencies` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `values` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `recurring_problems` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `summary` | `text` | NULL | — |
-| `version` | `int` | NOT NULL | `0` |
-| `update_count` | `int` | NOT NULL | `0` |
-| `last_updated_at` | `timestamptz` | NOT NULL | `now()` |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` |
+| Column                 | Type          | Nullable | Default                               |
+| ---------------------- | ------------- | -------- | ------------------------------------- |
+| `user_id`              | `uuid`        | NOT NULL | — (PK; FK CASCADE to `auth.users.id`) |
+| `personality`          | `jsonb`       | NOT NULL | `'{}'::jsonb`                         |
+| `communication_style`  | `jsonb`       | NOT NULL | `'{}'::jsonb`                         |
+| `resilience`           | `jsonb`       | NOT NULL | `'{}'::jsonb`                         |
+| `stress_patterns`      | `jsonb`       | NOT NULL | `'{}'::jsonb`                         |
+| `emotional_tendencies` | `jsonb`       | NOT NULL | `'{}'::jsonb`                         |
+| `values`               | `jsonb`       | NOT NULL | `'{}'::jsonb`                         |
+| `recurring_problems`   | `jsonb`       | NOT NULL | `'{}'::jsonb`                         |
+| `summary`              | `text`        | NULL     | —                                     |
+| `version`              | `int`         | NOT NULL | `0`                                   |
+| `update_count`         | `int`         | NOT NULL | `0`                                   |
+| `last_updated_at`      | `timestamptz` | NOT NULL | `now()`                               |
+| `created_at`           | `timestamptz` | NOT NULL | `now()`                               |
+| `updated_at`           | `timestamptz` | NOT NULL | `now()`                               |
 
 **Relationships**: `user_id` → `auth.users.id`, and is itself the PK (1:1 with the user, same shape as `profiles`).
 
@@ -648,28 +648,28 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `intervention_label` | `text` | NOT NULL | — |
-| `normalized_label` | `text` | NOT NULL | — |
-| `category` | `text` | NULL | — |
-| `context` | `text` | NULL | — |
-| `trigger_label` | `text` | NULL | — |
-| `mood_before` / `stress_before` / `energy_before` | `smallint` | NULL | — | CHECK BETWEEN 1 AND 10 each |
-| `emotions_before` | `text[]` | NULL | `'{}'::text[]` |
-| `mood_after` / `stress_after` / `energy_after` | `smallint` | NULL | — | CHECK BETWEEN 1 AND 10 each |
-| `emotions_after` | `text[]` | NULL | `'{}'::text[]` |
-| `recovery_minutes` | `int` | NULL | — | CHECK `>= 0` |
-| `effectiveness_score` | `smallint` | NULL | — | CHECK BETWEEN 0 AND 10 |
-| `notes` | `text` | NULL | — |
-| `conversation_id` | `uuid` | NULL | — (unconstrained, no FK) |
-| `metadata` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `started_at` | `timestamptz` | NOT NULL | `now()` |
-| `completed_at` | `timestamptz` | NULL | — |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` |
+| Column                                            | Type          | Nullable | Default                  |
+| ------------------------------------------------- | ------------- | -------- | ------------------------ |
+| `id`                                              | `uuid`        | NOT NULL | `gen_random_uuid()` (PK) |
+| `user_id`                                         | `uuid`        | NOT NULL | — (FK CASCADE)           |
+| `intervention_label`                              | `text`        | NOT NULL | —                        |
+| `normalized_label`                                | `text`        | NOT NULL | —                        |
+| `category`                                        | `text`        | NULL     | —                        |
+| `context`                                         | `text`        | NULL     | —                        |
+| `trigger_label`                                   | `text`        | NULL     | —                        |
+| `mood_before` / `stress_before` / `energy_before` | `smallint`    | NULL     | —                        | CHECK BETWEEN 1 AND 10 each |
+| `emotions_before`                                 | `text[]`      | NULL     | `'{}'::text[]`           |
+| `mood_after` / `stress_after` / `energy_after`    | `smallint`    | NULL     | —                        | CHECK BETWEEN 1 AND 10 each |
+| `emotions_after`                                  | `text[]`      | NULL     | `'{}'::text[]`           |
+| `recovery_minutes`                                | `int`         | NULL     | —                        | CHECK `>= 0`                |
+| `effectiveness_score`                             | `smallint`    | NULL     | —                        | CHECK BETWEEN 0 AND 10      |
+| `notes`                                           | `text`        | NULL     | —                        |
+| `conversation_id`                                 | `uuid`        | NULL     | — (unconstrained, no FK) |
+| `metadata`                                        | `jsonb`       | NOT NULL | `'{}'::jsonb`            |
+| `started_at`                                      | `timestamptz` | NOT NULL | `now()`                  |
+| `completed_at`                                    | `timestamptz` | NULL     | —                        |
+| `created_at`                                      | `timestamptz` | NOT NULL | `now()`                  |
+| `updated_at`                                      | `timestamptz` | NOT NULL | `now()`                  |
 
 **Relationships**: `user_id` → `auth.users.id`. `conversation_id` is unconstrained.
 
@@ -693,18 +693,18 @@ erDiagram
 
 **Columns**:
 
-| Column | Type | Nullable | Default |
-|---|---|---|---|
-| `id` | `uuid` | NOT NULL | `gen_random_uuid()` (PK) |
-| `user_id` | `uuid` | NOT NULL | — (FK CASCADE) |
-| `pattern_type` | `text` | NOT NULL | — (unconstrained — no CHECK/enum restricting it to the 5 pattern types the app actually produces) |
-| `payload` | `jsonb` | NOT NULL | `'{}'::jsonb` |
-| `confidence` | `numeric` | NULL | — |
-| `sample_size` | `int` | NULL | — |
-| `window_days` | `int` | NULL | — |
-| `computed_at` | `timestamptz` | NOT NULL | `now()` |
-| `created_at` | `timestamptz` | NOT NULL | `now()` |
-| `updated_at` | `timestamptz` | NOT NULL | `now()` |
+| Column         | Type          | Nullable | Default                                                                                           |
+| -------------- | ------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| `id`           | `uuid`        | NOT NULL | `gen_random_uuid()` (PK)                                                                          |
+| `user_id`      | `uuid`        | NOT NULL | — (FK CASCADE)                                                                                    |
+| `pattern_type` | `text`        | NOT NULL | — (unconstrained — no CHECK/enum restricting it to the 5 pattern types the app actually produces) |
+| `payload`      | `jsonb`       | NOT NULL | `'{}'::jsonb`                                                                                     |
+| `confidence`   | `numeric`     | NULL     | —                                                                                                 |
+| `sample_size`  | `int`         | NULL     | —                                                                                                 |
+| `window_days`  | `int`         | NULL     | —                                                                                                 |
+| `computed_at`  | `timestamptz` | NOT NULL | `now()`                                                                                           |
+| `created_at`   | `timestamptz` | NOT NULL | `now()`                                                                                           |
+| `updated_at`   | `timestamptz` | NOT NULL | `now()`                                                                                           |
 
 **Relationships**: `user_id` → `auth.users.id`.
 
@@ -726,21 +726,21 @@ erDiagram
 
 13 functions exist, all `public` schema, all `CREATE OR REPLACE FUNCTION`. None are `SECURITY DEFINER` except the two auth/trigger utilities (marked below) — every analytics/search RPC is `SECURITY INVOKER` (the default) so RLS on the underlying tables still applies to the calling user.
 
-| Function | Language | Security | Purpose |
-|---|---|---|---|
-| `handle_new_user()` | plpgsql | **`SECURITY DEFINER`**, `search_path = public` | Trigger function; inserts a `profiles` row on new `auth.users` insert. `EXECUTE` revoked from `public`/`anon`/`authenticated` (migration `20260714213335`) — only invokable as the trigger owner. |
-| `set_updated_at()` | plpgsql | default (invoker), `SET search_path = public` (redefined in `20260714213335` to add this, from a version without it in `20260714213314`) | Trigger function; sets `NEW.updated_at = now()`. `EXECUTE` also revoked from `public`/`anon`/`authenticated`. |
-| `match_memories(p_user_id, query_embedding, match_count, min_similarity, filter_categories)` | sql | `STABLE SECURITY INVOKER` | pgvector cosine-similarity search over `memories`, RLS-scoped |
-| `touch_memories_used(p_user_id, p_ids[])` | sql | (invoker) | Bumps `use_count`/`last_used_at` on the given memory ids |
-| `eg_top_nodes(p_user_id, p_type, p_since, p_limit)` | sql | `STABLE` | Top `normalized_label`s for a node type, with occurrence count and avg intensity |
-| `eg_avg_recovery(p_user_id, p_since)` | sql | `STABLE` | Average `recovery_minutes` per intervention label, from `resulted_in` edges |
-| `intervention_effectiveness(p_user_id, p_since, p_min_sessions, p_limit)` | sql | `STABLE SECURITY INVOKER` | Ranked intervention effectiveness aggregate |
-| `intervention_effectiveness_by_trigger(p_user_id, p_since, p_min_sessions)` | sql | `STABLE SECURITY INVOKER` | Same, grouped by `trigger_label` |
-| `predict_bad_days_by_dow(p_user_id, p_since, p_bad_threshold)` | sql | `STABLE` | Mood aggregates grouped by day-of-week |
-| `predict_recurring_stressors(p_user_id, p_since, p_min_occurrences, p_limit)` | sql | `STABLE` | Union of intervention trigger labels + graph trigger nodes, grouped |
-| `predict_seasonal_mood(p_user_id, p_since)` | sql | `STABLE` | Mood/energy/stress/sleep aggregates grouped by month |
-| `predict_sleep_mood_correlation(p_user_id, p_since)` | sql | `STABLE` | Day-lagged `corr()` between sleep and next-day mood |
-| `predict_work_stress(p_user_id, p_since)` | sql | `STABLE` | Regex keyword match for "work stress" across interventions/graph/journal, with peak-hour mode |
+| Function                                                                                     | Language | Security                                                                                                                                 | Purpose                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `handle_new_user()`                                                                          | plpgsql  | **`SECURITY DEFINER`**, `search_path = public`                                                                                           | Trigger function; inserts a `profiles` row on new `auth.users` insert. `EXECUTE` revoked from `public`/`anon`/`authenticated` (migration `20260714213335`) — only invokable as the trigger owner. |
+| `set_updated_at()`                                                                           | plpgsql  | default (invoker), `SET search_path = public` (redefined in `20260714213335` to add this, from a version without it in `20260714213314`) | Trigger function; sets `NEW.updated_at = now()`. `EXECUTE` also revoked from `public`/`anon`/`authenticated`.                                                                                     |
+| `match_memories(p_user_id, query_embedding, match_count, min_similarity, filter_categories)` | sql      | `STABLE SECURITY INVOKER`                                                                                                                | pgvector cosine-similarity search over `memories`, RLS-scoped                                                                                                                                     |
+| `touch_memories_used(p_user_id, p_ids[])`                                                    | sql      | (invoker)                                                                                                                                | Bumps `use_count`/`last_used_at` on the given memory ids                                                                                                                                          |
+| `eg_top_nodes(p_user_id, p_type, p_since, p_limit)`                                          | sql      | `STABLE`                                                                                                                                 | Top `normalized_label`s for a node type, with occurrence count and avg intensity                                                                                                                  |
+| `eg_avg_recovery(p_user_id, p_since)`                                                        | sql      | `STABLE`                                                                                                                                 | Average `recovery_minutes` per intervention label, from `resulted_in` edges                                                                                                                       |
+| `intervention_effectiveness(p_user_id, p_since, p_min_sessions, p_limit)`                    | sql      | `STABLE SECURITY INVOKER`                                                                                                                | Ranked intervention effectiveness aggregate                                                                                                                                                       |
+| `intervention_effectiveness_by_trigger(p_user_id, p_since, p_min_sessions)`                  | sql      | `STABLE SECURITY INVOKER`                                                                                                                | Same, grouped by `trigger_label`                                                                                                                                                                  |
+| `predict_bad_days_by_dow(p_user_id, p_since, p_bad_threshold)`                               | sql      | `STABLE`                                                                                                                                 | Mood aggregates grouped by day-of-week                                                                                                                                                            |
+| `predict_recurring_stressors(p_user_id, p_since, p_min_occurrences, p_limit)`                | sql      | `STABLE`                                                                                                                                 | Union of intervention trigger labels + graph trigger nodes, grouped                                                                                                                               |
+| `predict_seasonal_mood(p_user_id, p_since)`                                                  | sql      | `STABLE`                                                                                                                                 | Mood/energy/stress/sleep aggregates grouped by month                                                                                                                                              |
+| `predict_sleep_mood_correlation(p_user_id, p_since)`                                         | sql      | `STABLE`                                                                                                                                 | Day-lagged `corr()` between sleep and next-day mood                                                                                                                                               |
+| `predict_work_stress(p_user_id, p_since)`                                                    | sql      | `STABLE`                                                                                                                                 | Regex keyword match for "work stress" across interventions/graph/journal, with peak-hour mode                                                                                                     |
 
 All 11 non-trigger functions above are present with matching argument/return shapes in `src/integrations/supabase/types.ts`'s `Functions` block (verified in §1) — the two trigger functions (`handle_new_user`, `set_updated_at`) are correctly absent from that block, since Supabase's type generator excludes functions returning `trigger`.
 
@@ -752,19 +752,19 @@ All 11 non-trigger functions above are present with matching argument/return sha
 
 11 triggers exist:
 
-| Trigger | Table | Timing | Function |
-|---|---|---|---|
-| `on_auth_user_created` | `auth.users` | `AFTER INSERT` | `handle_new_user()` |
-| `profiles_updated` | `profiles` | `BEFORE UPDATE` | `set_updated_at()` |
-| `journal_updated` | `journal_entries` | `BEFORE UPDATE` | `set_updated_at()` |
-| `thoughts_updated` | `thought_records` | `BEFORE UPDATE` | `set_updated_at()` |
-| `convo_updated` | `ai_conversations` | `BEFORE UPDATE` | `set_updated_at()` |
-| `memories_set_updated_at` | `memories` | `BEFORE UPDATE` | `set_updated_at()` |
-| `eg_nodes_set_updated_at` | `eg_nodes` | `BEFORE UPDATE` | `set_updated_at()` |
-| `eg_edges_set_updated_at` | `eg_edges` | `BEFORE UPDATE` | `set_updated_at()` |
-| `user_profile_insights_set_updated_at` | `user_profile_insights` | `BEFORE UPDATE` | `set_updated_at()` |
-| `intervention_logs_set_updated_at` | `intervention_logs` | `BEFORE UPDATE` | `set_updated_at()` |
-| `prediction_snapshots_updated` | `prediction_snapshots` | `BEFORE UPDATE` | `set_updated_at()` |
+| Trigger                                | Table                   | Timing          | Function            |
+| -------------------------------------- | ----------------------- | --------------- | ------------------- |
+| `on_auth_user_created`                 | `auth.users`            | `AFTER INSERT`  | `handle_new_user()` |
+| `profiles_updated`                     | `profiles`              | `BEFORE UPDATE` | `set_updated_at()`  |
+| `journal_updated`                      | `journal_entries`       | `BEFORE UPDATE` | `set_updated_at()`  |
+| `thoughts_updated`                     | `thought_records`       | `BEFORE UPDATE` | `set_updated_at()`  |
+| `convo_updated`                        | `ai_conversations`      | `BEFORE UPDATE` | `set_updated_at()`  |
+| `memories_set_updated_at`              | `memories`              | `BEFORE UPDATE` | `set_updated_at()`  |
+| `eg_nodes_set_updated_at`              | `eg_nodes`              | `BEFORE UPDATE` | `set_updated_at()`  |
+| `eg_edges_set_updated_at`              | `eg_edges`              | `BEFORE UPDATE` | `set_updated_at()`  |
+| `user_profile_insights_set_updated_at` | `user_profile_insights` | `BEFORE UPDATE` | `set_updated_at()`  |
+| `intervention_logs_set_updated_at`     | `intervention_logs`     | `BEFORE UPDATE` | `set_updated_at()`  |
+| `prediction_snapshots_updated`         | `prediction_snapshots`  | `BEFORE UPDATE` | `set_updated_at()`  |
 
 **Notably absent**: `mood_entries`, `habits`, `habit_logs`, and `exercise_progress` have **no `updated_at`-maintaining trigger** — consistent with those four tables not having an `updated_at` column at all (they're treated as append-only/immutable at the schema level).
 
@@ -814,15 +814,15 @@ Every table also has two explicit `GRANT` statements: `GRANT SELECT, INSERT, UPD
 
 ## 13. Existing Migrations
 
-| File | Date (from filename) | Contents |
-|---|---|---|
-| `20260714213314_1ce3a3ba-...sql` | 2026-07-14 | Initial schema: `profiles`, `mood_entries`, `journal_entries`, `thought_records`, `habits`, `habit_logs`, `exercise_progress`, `ai_conversations`, `ai_messages`; `handle_new_user()`, `set_updated_at()` (v1); all initial RLS policies/grants/indexes |
-| `20260714213335_b83acad5-...sql` | 2026-07-14 (21 seconds later) | Redefines `set_updated_at()` with `SET search_path = public`; revokes `EXECUTE` on both trigger functions from `public`/`anon`/`authenticated` |
-| `20260716193926_aaa74d85-...sql` | 2026-07-16 | Enables `vector` extension; creates `memory_category` enum, `memories` table, its HNSW index, `match_memories()`, `touch_memories_used()` |
-| `20260717140233_7425474c-...sql` | 2026-07-17 | Creates `eg_node_type`/`eg_edge_relation` enums, `eg_nodes`, `eg_edges`, their indexes/triggers/RLS, `eg_top_nodes()`, `eg_avg_recovery()` |
-| `20260717141433_89811849-...sql` | 2026-07-17 | Creates `user_profile_insights` |
-| `20260718081240_d11498df-...sql` | 2026-07-18 | Creates `intervention_logs`, its CHECK constraints/indexes, `intervention_effectiveness()`, `intervention_effectiveness_by_trigger()` |
-| `20260718081723_c51b3f43-...sql` | 2026-07-18 | Creates `prediction_snapshots`, `predict_bad_days_by_dow()`, `predict_recurring_stressors()`, `predict_seasonal_mood()`, `predict_sleep_mood_correlation()`, `predict_work_stress()` |
+| File                             | Date (from filename)          | Contents                                                                                                                                                                                                                                                |
+| -------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `20260714213314_1ce3a3ba-...sql` | 2026-07-14                    | Initial schema: `profiles`, `mood_entries`, `journal_entries`, `thought_records`, `habits`, `habit_logs`, `exercise_progress`, `ai_conversations`, `ai_messages`; `handle_new_user()`, `set_updated_at()` (v1); all initial RLS policies/grants/indexes |
+| `20260714213335_b83acad5-...sql` | 2026-07-14 (21 seconds later) | Redefines `set_updated_at()` with `SET search_path = public`; revokes `EXECUTE` on both trigger functions from `public`/`anon`/`authenticated`                                                                                                          |
+| `20260716193926_aaa74d85-...sql` | 2026-07-16                    | Enables `vector` extension; creates `memory_category` enum, `memories` table, its HNSW index, `match_memories()`, `touch_memories_used()`                                                                                                               |
+| `20260717140233_7425474c-...sql` | 2026-07-17                    | Creates `eg_node_type`/`eg_edge_relation` enums, `eg_nodes`, `eg_edges`, their indexes/triggers/RLS, `eg_top_nodes()`, `eg_avg_recovery()`                                                                                                              |
+| `20260717141433_89811849-...sql` | 2026-07-17                    | Creates `user_profile_insights`                                                                                                                                                                                                                         |
+| `20260718081240_d11498df-...sql` | 2026-07-18                    | Creates `intervention_logs`, its CHECK constraints/indexes, `intervention_effectiveness()`, `intervention_effectiveness_by_trigger()`                                                                                                                   |
+| `20260718081723_c51b3f43-...sql` | 2026-07-18                    | Creates `prediction_snapshots`, `predict_bad_days_by_dow()`, `predict_recurring_stressors()`, `predict_seasonal_mood()`, `predict_sleep_mood_correlation()`, `predict_work_stress()`                                                                    |
 
 All 7 migrations are additive (no `ALTER TABLE ... DROP COLUMN`, no destructive changes) — the schema has only ever grown since its initial migration.
 
@@ -842,39 +842,39 @@ No table in this schema is accessed through only one of these paths exclusively 
 
 ## 15. Repository/Service Files per Table
 
-| Table | Repository/service file(s) | Or: direct access from |
-|---|---|---|
-| `profiles` | *(none)* | `dashboard.tsx`, `settings.tsx`, `onboarding.tsx`, `route.tsx`, `coach.$id.tsx` |
-| `mood_entries` | *(none)* | `mood.tsx`, `dashboard.tsx`, `insights/functions.ts` (inline), MCP tools |
-| `journal_entries` | *(none)* | `journal.tsx`, `insights/functions.ts` (inline), MCP tools |
-| `thought_records` | *(none)* | `thought-records.tsx`, `insights/functions.ts` (inline), MCP tools |
-| `habits` | *(none)* | `habits.tsx`, MCP tools |
-| `habit_logs` | *(none)* | `habits.tsx`, MCP tools |
-| `exercise_progress` | *(none)* | `exercises.tsx`, `insights/functions.ts` (inline) |
-| `ai_conversations` | *(none — inline in feature fn)* | `src/features/coach/functions.ts` |
-| `ai_messages` | *(none — inline in feature fn)* | `src/features/coach/functions.ts` |
-| `memories` | `src/memory/repository.ts`, `src/memory/service.ts` | — |
-| `eg_nodes`, `eg_edges` | `src/services/graph/repository.ts`, `src/services/graph/service.ts` | — |
-| `user_profile_insights` | `src/services/profile/repository.ts`, `src/services/profile/service.ts` | — |
-| `intervention_logs` | `src/services/interventions/repository.ts`, `src/services/interventions/service.ts` | — |
-| `prediction_snapshots` | `src/services/prediction/repository.ts`, `src/services/prediction/service.ts` | — |
+| Table                   | Repository/service file(s)                                                          | Or: direct access from                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `profiles`              | _(none)_                                                                            | `dashboard.tsx`, `settings.tsx`, `onboarding.tsx`, `route.tsx`, `coach.$id.tsx` |
+| `mood_entries`          | _(none)_                                                                            | `mood.tsx`, `dashboard.tsx`, `insights/functions.ts` (inline), MCP tools        |
+| `journal_entries`       | _(none)_                                                                            | `journal.tsx`, `insights/functions.ts` (inline), MCP tools                      |
+| `thought_records`       | _(none)_                                                                            | `thought-records.tsx`, `insights/functions.ts` (inline), MCP tools              |
+| `habits`                | _(none)_                                                                            | `habits.tsx`, MCP tools                                                         |
+| `habit_logs`            | _(none)_                                                                            | `habits.tsx`, MCP tools                                                         |
+| `exercise_progress`     | _(none)_                                                                            | `exercises.tsx`, `insights/functions.ts` (inline)                               |
+| `ai_conversations`      | _(none — inline in feature fn)_                                                     | `src/features/coach/functions.ts`                                               |
+| `ai_messages`           | _(none — inline in feature fn)_                                                     | `src/features/coach/functions.ts`                                               |
+| `memories`              | `src/memory/repository.ts`, `src/memory/service.ts`                                 | —                                                                               |
+| `eg_nodes`, `eg_edges`  | `src/services/graph/repository.ts`, `src/services/graph/service.ts`                 | —                                                                               |
+| `user_profile_insights` | `src/services/profile/repository.ts`, `src/services/profile/service.ts`             | —                                                                               |
+| `intervention_logs`     | `src/services/interventions/repository.ts`, `src/services/interventions/service.ts` | —                                                                               |
+| `prediction_snapshots`  | `src/services/prediction/repository.ts`, `src/services/prediction/service.ts`       | —                                                                               |
 
 ## 16. Feature Dependency per Table
 
-| Table | Depended on by (feature) |
-|---|---|
-| `profiles` | Authentication, Onboarding, Dashboard, Settings, AI Chat (tone) |
-| `mood_entries` | Mood Tracking, Dashboard, Weekly Insights, Analytics (predictions — unconsumed) |
-| `journal_entries` | Journaling, Weekly Insights, Analytics (predictions — unconsumed) |
-| `thought_records` | Thought Records page, Weekly Insights |
-| `habits`, `habit_logs` | Habit Tracking |
-| `exercise_progress` | Exercises page, Weekly Insights |
-| `ai_conversations`, `ai_messages` | AI Chat |
-| `memories` | AI Chat (retrieval + extraction), manual memory CRUD (unconsumed by UI) |
-| `eg_nodes`, `eg_edges` | AI Chat (write-only), Analytics/graph (unconsumed) |
-| `user_profile_insights` | AI Chat (read + write) |
-| `intervention_logs` | Recommendations (fully unconsumed by UI) |
-| `prediction_snapshots` | Analytics/predictions (fully unconsumed by UI) |
+| Table                             | Depended on by (feature)                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| `profiles`                        | Authentication, Onboarding, Dashboard, Settings, AI Chat (tone)                 |
+| `mood_entries`                    | Mood Tracking, Dashboard, Weekly Insights, Analytics (predictions — unconsumed) |
+| `journal_entries`                 | Journaling, Weekly Insights, Analytics (predictions — unconsumed)               |
+| `thought_records`                 | Thought Records page, Weekly Insights                                           |
+| `habits`, `habit_logs`            | Habit Tracking                                                                  |
+| `exercise_progress`               | Exercises page, Weekly Insights                                                 |
+| `ai_conversations`, `ai_messages` | AI Chat                                                                         |
+| `memories`                        | AI Chat (retrieval + extraction), manual memory CRUD (unconsumed by UI)         |
+| `eg_nodes`, `eg_edges`            | AI Chat (write-only), Analytics/graph (unconsumed)                              |
+| `user_profile_insights`           | AI Chat (read + write)                                                          |
+| `intervention_logs`               | Recommendations (fully unconsumed by UI)                                        |
+| `prediction_snapshots`            | Analytics/predictions (fully unconsumed by UI)                                  |
 
 ---
 

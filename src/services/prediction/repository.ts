@@ -18,27 +18,46 @@ function sinceIso(days: number): string {
 
 type LooseSnapshotTable = {
   insert: (r: unknown) => {
-    select: (s: string) => { single: () => Promise<{ data: unknown; error: { message: string } | null }> };
+    select: (s: string) => {
+      single: () => Promise<{ data: unknown; error: { message: string } | null }>;
+    };
   };
   select: (s: string) => {
-    eq: (c: string, v: unknown) => {
-      order: (col: string, o: { ascending: boolean }) => {
+    eq: (
+      c: string,
+      v: unknown,
+    ) => {
+      order: (
+        col: string,
+        o: { ascending: boolean },
+      ) => {
         limit: (n: number) => Promise<{ data: unknown; error: { message: string } | null }>;
       };
     };
   };
   delete: () => {
-    eq: (c: string, v: unknown) => { eq: (c: string, v: unknown) => Promise<{ error: { message: string } | null }> };
+    eq: (
+      c: string,
+      v: unknown,
+    ) => { eq: (c: string, v: unknown) => Promise<{ error: { message: string } | null }> };
   };
 };
 
 export const predictionRepository = {
-  async badDaysByDow(supabase: SB, userId: string, windowDays = 90, badThreshold = 4): Promise<BadDayRow[]> {
-    const { data, error } = await supabase.rpc("predict_bad_days_by_dow" as never, {
-      p_user_id: userId,
-      p_since: sinceIso(windowDays),
-      p_bad_threshold: badThreshold,
-    } as never);
+  async badDaysByDow(
+    supabase: SB,
+    userId: string,
+    windowDays = 90,
+    badThreshold = 4,
+  ): Promise<BadDayRow[]> {
+    const { data, error } = await supabase.rpc(
+      "predict_bad_days_by_dow" as never,
+      {
+        p_user_id: userId,
+        p_since: sinceIso(windowDays),
+        p_bad_threshold: badThreshold,
+      } as never,
+    );
     if (error) throw new Error(error.message);
     return (data as unknown as BadDayRow[]) ?? [];
   },
@@ -48,40 +67,56 @@ export const predictionRepository = {
     userId: string,
     opts: { windowDays?: number; minOccurrences?: number; limit?: number } = {},
   ): Promise<RecurringStressorRow[]> {
-    const { data, error } = await supabase.rpc("predict_recurring_stressors" as never, {
-      p_user_id: userId,
-      p_since: sinceIso(opts.windowDays ?? 90),
-      p_min_occurrences: opts.minOccurrences ?? 2,
-      p_limit: opts.limit ?? 15,
-    } as never);
+    const { data, error } = await supabase.rpc(
+      "predict_recurring_stressors" as never,
+      {
+        p_user_id: userId,
+        p_since: sinceIso(opts.windowDays ?? 90),
+        p_min_occurrences: opts.minOccurrences ?? 2,
+        p_limit: opts.limit ?? 15,
+      } as never,
+    );
     if (error) throw new Error(error.message);
     return (data as unknown as RecurringStressorRow[]) ?? [];
   },
 
   async seasonalMood(supabase: SB, userId: string, windowDays = 365): Promise<SeasonalMoodRow[]> {
-    const { data, error } = await supabase.rpc("predict_seasonal_mood" as never, {
-      p_user_id: userId,
-      p_since: sinceIso(windowDays),
-    } as never);
+    const { data, error } = await supabase.rpc(
+      "predict_seasonal_mood" as never,
+      {
+        p_user_id: userId,
+        p_since: sinceIso(windowDays),
+      } as never,
+    );
     if (error) throw new Error(error.message);
     return (data as unknown as SeasonalMoodRow[]) ?? [];
   },
 
-  async sleepCorrelation(supabase: SB, userId: string, windowDays = 180): Promise<SleepCorrelationRow | null> {
-    const { data, error } = await supabase.rpc("predict_sleep_mood_correlation" as never, {
-      p_user_id: userId,
-      p_since: sinceIso(windowDays),
-    } as never);
+  async sleepCorrelation(
+    supabase: SB,
+    userId: string,
+    windowDays = 180,
+  ): Promise<SleepCorrelationRow | null> {
+    const { data, error } = await supabase.rpc(
+      "predict_sleep_mood_correlation" as never,
+      {
+        p_user_id: userId,
+        p_since: sinceIso(windowDays),
+      } as never,
+    );
     if (error) throw new Error(error.message);
     const rows = (data as unknown as SleepCorrelationRow[]) ?? [];
     return rows[0] ?? null;
   },
 
   async workStress(supabase: SB, userId: string, windowDays = 90): Promise<WorkStressRow[]> {
-    const { data, error } = await supabase.rpc("predict_work_stress" as never, {
-      p_user_id: userId,
-      p_since: sinceIso(windowDays),
-    } as never);
+    const { data, error } = await supabase.rpc(
+      "predict_work_stress" as never,
+      {
+        p_user_id: userId,
+        p_since: sinceIso(windowDays),
+      } as never,
+    );
     if (error) throw new Error(error.message);
     return (data as unknown as WorkStressRow[]) ?? [];
   },

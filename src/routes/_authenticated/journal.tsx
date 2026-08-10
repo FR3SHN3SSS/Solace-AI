@@ -16,7 +16,10 @@ function JournalPage() {
   const { data: entries } = useQuery({
     queryKey: ["journal"],
     queryFn: async () => {
-      const { data } = await supabase.from("journal_entries").select("*").order("created_at", { ascending: false });
+      const { data } = await supabase
+        .from("journal_entries")
+        .select("*")
+        .order("created_at", { ascending: false });
       return data ?? [];
     },
   });
@@ -26,13 +29,16 @@ function JournalPage() {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user) throw new Error("Not signed in");
       const { error } = await supabase.from("journal_entries").insert({
-        user_id: user.user.id, title: title || null, content,
+        user_id: user.user.id,
+        title: title || null,
+        content,
       });
       if (error) throw error;
     },
     onSuccess: () => {
       toast.success("Saved");
-      setTitle(""); setContent("");
+      setTitle("");
+      setContent("");
       qc.invalidateQueries({ queryKey: ["journal"] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
@@ -61,20 +67,34 @@ function JournalPage() {
       </header>
 
       <div className="glass rounded-3xl p-6">
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title (optional)"
-          className="w-full rounded-2xl border-transparent bg-transparent px-1 py-2 font-display text-2xl outline-none" />
-        <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="What's on your mind?"
-          className="mt-2 min-h-48 w-full rounded-2xl border bg-background p-4 text-base" />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Title (optional)"
+          className="w-full rounded-2xl border-transparent bg-transparent px-1 py-2 font-display text-2xl outline-none"
+        />
+        <textarea
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder="What's on your mind?"
+          className="mt-2 min-h-48 w-full rounded-2xl border bg-background p-4 text-base"
+        />
         <div className="mt-3 flex flex-wrap gap-2">
           {prompts.map((p) => (
-            <button key={p} onClick={() => setContent((c) => c ? c + "\n\n" + p + "\n" : p + "\n")}
-              className="rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-muted">
+            <button
+              key={p}
+              onClick={() => setContent((c) => (c ? c + "\n\n" + p + "\n" : p + "\n"))}
+              className="rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-muted"
+            >
               + {p}
             </button>
           ))}
         </div>
-        <button onClick={() => save.mutate()} disabled={save.isPending || !content.trim()}
-          className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+        <button
+          onClick={() => save.mutate()}
+          disabled={save.isPending || !content.trim()}
+          className="mt-4 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+        >
           Save entry
         </button>
       </div>
@@ -84,18 +104,27 @@ function JournalPage() {
           <div className="glass rounded-3xl p-8 text-center text-sm text-muted-foreground">
             No entries yet. Your first page is the hardest.
           </div>
-        ) : (entries ?? []).map((e) => (
-          <article key={e.id} className="glass rounded-3xl p-6">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                {e.title && <h2 className="font-display text-xl">{e.title}</h2>}
-                <p className="text-xs text-muted-foreground">{format(new Date(e.created_at), "EEEE, MMMM d · h:mm a")}</p>
+        ) : (
+          (entries ?? []).map((e) => (
+            <article key={e.id} className="glass rounded-3xl p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  {e.title && <h2 className="font-display text-xl">{e.title}</h2>}
+                  <p className="text-xs text-muted-foreground">
+                    {format(new Date(e.created_at), "EEEE, MMMM d · h:mm a")}
+                  </p>
+                </div>
+                <button
+                  onClick={() => del.mutate(e.id)}
+                  className="text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
-              <button onClick={() => del.mutate(e.id)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
-            </div>
-            <p className="mt-3 whitespace-pre-wrap text-sm">{e.content}</p>
-          </article>
-        ))}
+              <p className="mt-3 whitespace-pre-wrap text-sm">{e.content}</p>
+            </article>
+          ))
+        )}
       </div>
     </div>
   );
