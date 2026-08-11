@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { HeartHandshake, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -82,16 +81,16 @@ function AuthPage() {
 
   async function handleGoogle() {
     setLoading(true);
-    const res = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + (next ?? "/auth"),
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + (next ?? "/auth"),
+      },
     });
-    if (res.error) {
-      toast.error(res.error.message);
+    if (error) {
+      toast.error(error.message);
       setLoading(false);
-      return;
     }
-    if (res.redirected) return;
-    goNext();
   }
 
   return (
