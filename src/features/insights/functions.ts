@@ -92,23 +92,19 @@ export const getWeeklyInsights = createServerFn({ method: "POST" })
 
     const summary = {
       period: "last 7 days",
-      moodEntries: moods
-        .slice(0, 20)
-        .map((m) => ({
-          mood: m.mood,
-          stress: m.stress,
-          energy: m.energy,
-          emotions: m.emotions,
-          notes: m.notes?.slice(0, 200),
-        })),
+      moodEntries: moods.slice(0, 20).map((m) => ({
+        mood: m.mood,
+        stress: m.stress,
+        energy: m.energy,
+        emotions: m.emotions,
+        notes: m.notes?.slice(0, 200),
+      })),
       journalTitles: journals.slice(0, 10).map((j) => j.title),
-      recentThoughts: thoughts
-        .slice(0, 8)
-        .map((t) => ({
-          situation: t.situation?.slice(0, 160),
-          thought: t.automatic_thought?.slice(0, 160),
-          reframe: t.alternative_thought?.slice(0, 160),
-        })),
+      recentThoughts: thoughts.slice(0, 8).map((t) => ({
+        situation: t.situation?.slice(0, 160),
+        thought: t.automatic_thought?.slice(0, 160),
+        reframe: t.alternative_thought?.slice(0, 160),
+      })),
       exercisesCompleted: exercises.length,
       topEmotions,
     };
