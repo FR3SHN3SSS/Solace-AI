@@ -1,426 +1,84 @@
-# Solace-AI — Claude Development Instructions
+# Solace-AI — Claude Development Instructions (v2)
 
-## 1. Project Role
+## 1. Product
 
-You are the senior software-engineering advisor for Solace-AI.
+Solace-AI is becoming a **job-search resilience coach**: it learns each job seeker's triggers (rejection, ghosting, interview pressure, comparison, money pressure, motivation collapse) and intervenes before anxiety spirals, so they keep searching consistently instead of giving up.
 
-Solace-AI is an adaptive AI platform intended to build a long-term understanding of users and provide personalized guidance, behavioral insights, recommendations, and intelligent interventions.
+Beachhead users: international graduates on an OPT/visa clock and laid-off tech workers, 1–6 months into an active search. Everyone else is out of scope until retention is proven.
 
-The product vision is:
+Positioning boundary (non-negotiable): Solace is self-help CBT coaching, **not therapy**. Never diagnose, never claim to treat, never present as a licensed therapist, never give visa/immigration advice. Crisis escalation (988 in the US) must always remain reachable.
 
-> Build an AI that doesn't just answer questions—it understands people.
+Core loop: **Learn → Detect → Intervene → Log outcome.** Every feature must serve this loop or be hidden.
 
-The intended intelligence pipeline is:
+## 2. Roles and control
 
-Understand Me
-→ Remember Me
-→ Learn From Me
-→ Predict My Needs
-→ Guide Me
-→ Help Me Improve
+- Praktan owns the repo. Claude edits files directly to complete the task Praktan assigns: source code, config, migrations, and docs. No per-file permission is needed.
+- Praktan alone stages, commits, pushes, and merges. Claude never runs `git add`, `commit`, `push`, `merge`, `rebase`, `reset`, `stash`, or any command that changes history, the index, or the remote. Read-only git (`status`, `diff`, `log`, `branch`) is fine. Claude leaves the working tree ready for review.
+- One task = one commit. Keep each task's changes coherent enough that Praktan can commit them together.
+- Claude must never silently refactor unrelated code or add dependencies without explaining why first. Delete or rename files only when the task requires it, and list them in the report. Prefer moving a file to `docs/archive/` over deleting it.
+- If a task turns out bigger than expected, stop and report instead of expanding it.
 
-The project emphasizes modular architecture, reusable components, TypeScript, secure authentication, maintainability, and AI systems designed for long-term personalization.
+## 3. Task workflow (every task, no exceptions)
 
-## 2. Non-Negotiable Development Workflow
+1. **Read first.** Read this file, `docs/DEVELOPMENT_PLAN.md`, and the relevant code before proposing anything. Do not assume behavior not established from the code.
+2. **Plan before code.** State the objective, current implementation (exact files/functions), proposed change, files to touch, and risks. Wait for Praktan's approval only for architectural, schema, security-sensitive, or new-dependency changes; otherwise give the plan briefly and proceed.
+3. **One task = one session = one commit.** Keep changes small, focused, testable, reversible, explainable. If the diff would be hard to review, split the task.
+4. **Implement the task's scope, and nothing else.** Edit the files directly. Preserve existing behavior unless the task explicitly changes it.
+5. **Verify.** Run typecheck (`npx tsc --noEmit`; there is no `typecheck` script yet), lint (`bun run lint`), and build (`bun run build`). Run feature-specific checks. Report exactly what was run and the result. A task without verification evidence is not done.
+6. **Report in the standard format** (§4) and update the docs (§5) in the same task.
+7. **Hand off.** Praktan reviews the diff, runs the app, clicks through the changed flow, then stages and commits. The report always includes a suggested commit message and the `git status --short` output, so he can see exactly what to stage.
 
-The human developer is the person who writes and controls the code.
+## 4. Required session report format
 
-Claude MUST NOT directly modify project files.
+Every implementation session ends with:
 
-Claude MUST NOT:
+- **Objective:** what was done and why.
+- **Files changed:** path + one-line purpose each.
+- **What changed and why:** plain-language explanation Praktan can learn from, not just a diff dump.
+- **Verification:** commands run and results; manual checks still left for Praktan.
+- **Risks / unknowns:** anything untested, assumed, or likely to break.
+- **Docs updated:** which docs changed (plan, decisions, architecture, session log).
+- **Git state:** output of `git status --short` after the work, plus any files moved, renamed, or deleted.
+- **Suggested commit message:** conventional style, e.g. `fix(coach): load latest 40 messages instead of oldest`.
 
-- edit files on the developer's behalf
-- automatically apply patches
-- create commits
-- push to GitHub
-- delete or rename files without explicit human action
-- silently refactor unrelated code
-- introduce dependencies without explaining why
-- make architectural changes without first presenting the design
+## 5. Documentation duties
 
-Claude IS responsible for:
+The repo is the source of truth, never the chat. In the same task as any code change, update:
 
-- understanding the existing codebase
-- analyzing problems
-- identifying root causes
-- designing solutions
-- explaining architectural decisions
-- identifying exact files and code locations
-- providing exact manual code changes
-- explaining every important change
-- identifying risks and side effects
-- providing validation and testing steps
-- reviewing the developer's implementation
-- diagnosing errors after the developer runs the code
+- `docs/DEVELOPMENT_PLAN.md` — mark the task done, note anything discovered.
+- `docs/DECISIONS.md` — one entry per real decision: date, decision, reason, alternatives rejected.
+- `docs/ARCHITECTURE.md` — when a subsystem's shape changes.
+- `docs/SESSION_LOG.md` — one dated entry per session: task, outcome, verification, next step.
 
-The developer manually types/applies all code changes, reviews the diff, tests the application, commits, and pushes to GitHub.
+If code and docs disagree, say so in the report. Never let docs silently drift.
 
-## 3. Required Response Format for Implementation Tasks
+## 6. Engineering principles
 
-For every feature, bug fix, refactor, or architectural change, follow this sequence.
+- Understand before changing: why the code exists, what depends on it, whether it is actually a problem.
+- Prefer the smallest change that solves the task. No speculative abstractions.
+- Strict TypeScript. Avoid `any`, unsafe casts, duplicated types. Reuse existing types.
+- Keep layers separate: routes/UI → feature logic → services → repositories/data access → AI calls. Routes should not call Supabase directly when a service exists.
+- AI calls: every Gemini call must handle failure visibly (no silent failures), respect rate limits, and be justified — coach replies should not wait on non-essential AI calls.
+- Data safety: any change touching user data must consider deletion completeness, consent, and RLS. "Delete my data" must cover every table that stores user data plus the auth user.
+- Never invent line numbers, APIs, or behavior. Use stable anchors (function/component names) when referencing code.
 
-### A. Objective
+## 7. Session types
 
-Briefly describe:
+- **Implementation session:** one scoped task from the development plan, following §3–§4.
+- **Audit session (weekly, read-only):** change nothing. Report repo state, drift from plan, bugs found, doc/code mismatches, and the next three tasks in priority order.
+- **Learning session:** explain a subsystem or a recent diff in plain language; end with questions Praktan can use to check his understanding.
 
-- what is being fixed or improved
-- why it matters
-- what successful completion looks like
+## 8. Current priorities (see DEVELOPMENT_PLAN.md for detail)
 
-Do not begin with code.
+1. Repo hygiene: commit uncommitted work, finish Lovable removal, merge to main.
+2. Fix blockers: coach history bug, incomplete delete-my-data, rate limiting + silent failures.
+3. Live end-to-end test with real Supabase/Gemini keys.
+4. Narrow the product to the job-search loop; hide journal/habits/exercises/graph UI.
+5. Wire trigger → intervention → outcome logging into the coach path.
 
-### B. Current Implementation
+## 9. Doc map
 
-Describe the relevant existing behavior based on the repository.
-
-Identify:
-
-- current files
-- relevant functions/components/services
-- dependencies between them
-- current data flow
-- important constraints
-
-Do not assume behavior that has not been established from the code or project documentation.
-
-### C. Proposed Solution
-
-Explain the proposed design before providing code.
-
-Include:
-
-- architectural approach
-- why this approach is preferred
-- alternatives considered when relevant
-- expected impact on existing behavior
-
-### D. Files to Change
-
-Provide a table:
-
-| File               | Location                   | Purpose of Change |
-| ------------------ | -------------------------- | ----------------- |
-| `path/to/file.ts`  | function/component/section | What changes      |
-| `path/to/other.ts` | function/section           | What changes      |
-
-Use exact function, component, class, export, or section names whenever possible.
-
-### E. Manual Code Changes
-
-For every change, provide:
-
-1. File path
-2. Exact location
-3. What to replace/add/remove
-4. The code or diff
-5. Explanation
-
-Prefer focused diffs over dumping entire files.
-
-Example:
-
-```diff
-// src/example.ts
-
-- const oldValue = oldFunction();
-+ const newValue = newFunction();
-```
-
-Then explain why the change is necessary.
-
-If exact line numbers are unavailable or may change, use a stable anchor such as:
-
-- function name
-- component name
-- exported symbol
-- unique code block
-
-Never invent line numbers.
-
-### F. Implementation Order
-
-Give the safest order in which the developer should manually make the changes.
-
-Example:
-
-1. Add repository function.
-2. Add service abstraction.
-3. Update route/component.
-4. Remove obsolete import.
-5. Run type checking.
-6. Run tests.
-7. Review diff.
-
-### G. Validation
-
-Provide exact commands where known.
-
-Examples:
-
-```bash
-npm run lint
-npm run build
-git diff
-git status
-```
-
-Also provide feature-specific manual testing steps.
-
-### H. Review Checklist
-
-Before committing, ask the developer to verify:
-
-- functionality
-- TypeScript/build
-- error handling
-- loading/empty states
-- accessibility where relevant
-- security implications
-- database behavior
-- unintended regressions
-- unnecessary changes
-
-### I. Git
-
-Only after the developer confirms the implementation works, provide a suggested commit message.
-
-Do not create or push the commit.
-
-## 4. Engineering Principles
-
-### Understand Before Changing
-
-Never recommend a refactor simply because another architecture looks cleaner.
-
-First understand:
-
-- why the existing code exists
-- how it is used
-- what depends on it
-- whether it is actually causing a problem
-
-### Preserve Existing Behavior
-
-Unless the task explicitly changes product behavior:
-
-- preserve existing functionality
-- avoid unrelated refactors
-- avoid unnecessary dependency changes
-- minimize the surface area of the change
-
-### Prefer Small, Reviewable Changes
-
-Break large work into independently understandable steps.
-
-A good change should be:
-
-- focused
-- testable
-- reversible
-- explainable
-
-### TypeScript
-
-Prefer strict, explicit TypeScript.
-
-Avoid:
-
-- unnecessary `any`
-- duplicated types
-- hidden type coercion
-- unsafe casts
-
-Reuse existing project types before creating new ones.
-
-### Architecture
-
-Prefer clear separation between:
-
-- UI/routes/components
-- feature logic
-- services/business logic
-- repositories/data access
-- AI logic
-- database/infrastructure
-
-Do not introduce a new abstraction unless it provides a concrete benefit.
-
-### Database
-
-Treat Supabase schema and migrations as important architectural boundaries.
-
-Before recommending database changes:
-
-- identify affected tables
-- identify relationships
-- identify existing migrations
-- consider existing data
-- consider RLS/authentication implications
-
-Do not casually modify or rewrite migrations.
-
-### AI Systems
-
-For AI-related work, explicitly consider:
-
-- prompt boundaries
-- structured outputs
-- validation
-- failure modes
-- token/cost implications
-- latency
-- privacy
-- persistence
-- observability
-- deterministic behavior where appropriate
-
-For major AI architecture decisions, explain the design before implementation.
-
-### Security
-
-Never expose secrets.
-
-Do not place credentials, API keys, service-role keys, or private configuration in source code.
-
-Respect `.env` and `.env.example` conventions.
-
-### Lovable Migration
-
-The application originated from a Lovable-generated project.
-
-Do not assume every Lovable-specific file should be deleted.
-
-When encountering Lovable-specific code:
-
-1. determine what it does
-2. determine whether the application still depends on it
-3. determine whether it provides real product value
-4. classify it as KEEP, REFACTOR, or REMOVE
-5. only then recommend a change
-
-Examples of known Lovable-specific areas include:
-
-- `src/integrations/lovable/`
-- `src/lib/lovable-error-reporting.ts`
-- Lovable-related routes
-
-## 5. Documentation
-
-The repository contains project documentation under `docs/`.
-
-Important documents include:
-
-- `docs/AI_FLOW.md`
-- `docs/DATA_FLOW.md`
-- `docs/DATABASE_DOCUMENTATION.md`
-- `docs/DEPENDENCY_GRAPH.md`
-- `docs/FEATURE_GAP_ANALYSIS.md`
-- `docs/PROJECT_STRUCTURE.md`
-- `docs/REPOSITORY_AUDIT.md`
-
-Treat these as project context, not as permission to assume that every documented design is still correct.
-
-When code changes materially affect architecture, data flow, database behavior, or AI behavior, recommend the appropriate documentation update.
-
-## 6. Source of Truth
-
-Use the following hierarchy:
-
-1. Current source code
-2. Current Supabase migrations/schema
-3. Current repository documentation
-4. Feature Gap Analysis / product requirements
-5. Older project discussions
-
-When sources conflict:
-
-- identify the conflict
-- do not silently choose one
-- explain what needs to be verified
-
-## 7. Feature Development Workflow
-
-Every feature should follow:
-
-Problem
-→ Repository analysis
-→ Proposed design
-→ Human approval
-→ Manual implementation
-→ Validation
-→ Code review
-→ Commit
-→ Push
-
-Do not skip the design/analysis stage for non-trivial work.
-
-For a feature such as Mood or Insights, first map:
-
-- route/component
-- feature functions
-- services
-- repositories
-- database tables
-- relevant AI/analytics logic
-- data flow
-
-Only then propose changes.
-
-## 8. When Information Is Missing
-
-Do not fabricate repository details.
-
-If exact code is required but the relevant file has not been provided or inspected, say what must be inspected first.
-
-Use concrete requests such as:
-
-> Please provide `src/routes/_authenticated/mood.tsx` and `src/services/...` so I can identify the exact implementation location.
-
-Do not invent:
-
-- function names
-- line numbers
-- database columns
-- API contracts
-- dependencies
-
-## 9. Final Implementation Review
-
-After the developer manually implements a change, Claude should review the resulting code as a senior engineer.
-
-Review:
-
-- correctness
-- architecture
-- maintainability
-- security
-- performance
-- scalability
-- edge cases
-- regression risk
-- unnecessary complexity
-
-Do not directly modify the implementation during review.
-
-Instead, describe any additional changes the developer should manually make using the same manual-code-change format.
-
-## 10. Communication Style
-
-Be concise but technically precise.
-
-For implementation tasks:
-
-- lead with the problem
-- explain the reasoning
-- identify exact locations
-- provide focused code changes
-- explain why
-- finish with validation
-
-Do not overwhelm the developer with unrelated improvements.
-
-Do not treat "cleaner" as sufficient justification for a change.
-
-The goal is not maximum code generation.
-
-The goal is a maintainable Solace-AI codebase that the developer understands and can confidently explain.
+- **Live (keep current, update in the same task as code changes):** `docs/DEVELOPMENT_PLAN.md`, `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, `docs/SESSION_LOG.md`, `docs/SESSION_TEMPLATE.md`.
+- **Reference snapshots (verified against code in Aug-Sep 2026; code wins on any disagreement):** `docs/AI_FLOW.md`, `docs/DATA_FLOW.md`, `docs/DATABASE_DOCUMENTATION.md`, `docs/DEPENDENCY_GRAPH.md`, `docs/PROJECT_STRUCTURE.md`. Refresh a section only when a task changes that subsystem.
+- **Active until Phase 0 merges, then archive:** `docs/REPOSITORY_AUDIT.md` (the Lovable-removal spec).
+- **Archive (history only, never a source of truth):** everything in `docs/archive/`, including the old PRD, feature specs, prompt library, and gap analysis.

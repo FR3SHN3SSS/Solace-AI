@@ -1,5 +1,7 @@
 # Solace — Project Structure
 
+> **Status (2026-12-01): reference snapshot, not live truth.** Written Aug-Sep 2026 and verified against code at that time, before most of the Lovable removal. Where this disagrees with the code, the code wins. Known stale areas: Lovable OAuth / MCP / error-reporting descriptions (removed or scheduled for removal), the Supabase project ref (now `tplejimvmqwiotvdvzvj`), and any claim that generated Supabase types are current (46 `as never` casts exist). Refresh a section only when a task changes that subsystem; see `docs/ARCHITECTURE.md` for the maintained current-state summary.
+
 This document describes the **current, as-built** structure of the repository: what each folder is for, what depends on what, and where the boundaries are (or should be) drawn. It does not prescribe rewrites — it records the architecture as it exists today, including its inconsistencies.
 
 > Note on current state: as of this writing, `src/ai/gateway.ts` has been migrated to call Google Gemini directly (part of an in-progress Lovable-removal effort — see `docs/LOVABLE_MIGRATION_PLAN.md`). Every other file described below, including the three AI extractors that duplicate `ai/gateway.ts`'s logic, is still in its original, Lovable-integrated form. This partial state is called out explicitly where relevant.

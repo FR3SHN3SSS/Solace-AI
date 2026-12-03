@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-01.** Measured the code against the original broad "Personal Intelligence Platform" spec (PRD, FEATURE_SPECS, etc.), which the 2026-11-30 job-search pivot replaced. Gaps that still matter now live in `docs/ARCHITECTURE.md` (Known gaps) and `docs/DEVELOPMENT_PLAN.md`. History only; do not treat as current.
+
 # Solace — Feature Gap Analysis
 
 Current implementation vs. intended product. No source code, migrations, or configuration were modified to produce this document.

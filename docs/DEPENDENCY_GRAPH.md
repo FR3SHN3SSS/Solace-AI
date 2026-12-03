@@ -1,5 +1,7 @@
 # Solace — Dependency Graph
 
+> **Status (2026-12-01): reference snapshot, not live truth.** Written Aug-Sep 2026 and verified against code at that time, before most of the Lovable removal. Where this disagrees with the code, the code wins. Known stale areas: Lovable OAuth / MCP / error-reporting descriptions (removed or scheduled for removal), the Supabase project ref (now `tplejimvmqwiotvdvzvj`), and any claim that generated Supabase types are current (46 `as never` casts exist). Refresh a section only when a task changes that subsystem; see `docs/ARCHITECTURE.md` for the maintained current-state summary.
+
 This document maps the actual, verified import relationships between modules and layers in the current codebase (all edges below were confirmed by grepping every `import` statement in `src/`, not inferred). It documents the architecture as it exists — it does not propose changes to it.
 
 ---

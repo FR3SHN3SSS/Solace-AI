@@ -1,5 +1,7 @@
 # Solace: Remove Lovable, Self-Host — Updated Repository Audit + Migration Plan
 
+> **Status (2026-12-01): still active as the Lovable-removal spec until Phase 0 is merged; then move to `docs/archive/`.** Its decisions table cites the old Supabase ref `lkwvsqkgaoxchalhctci` (historical). The live ref is `tplejimvmqwiotvdvzvj` (see `supabase/config.toml`).
+
 ## Context
 
 Solace currently runs on Lovable's platform: Lovable owns the build tooling (`@lovable.dev/vite-tanstack-config`), the Google OAuth broker (`@lovable.dev/cloud-auth-js`), the MCP server SDK (`@lovable.dev/mcp-js`), the AI request proxy (Lovable AI Gateway, forwarding to Gemini), and the in-browser error telemetry hook (`window.__lovableEvents`). The goal is to self-host this app outside of Lovable entirely, which means every Lovable-owned package, config wrapper, and generated file needs to be replaced with a plain, portable equivalent — while **keeping Supabase Cloud as the backend**, since Supabase is an independent SaaS, not a Lovable product, and migrating away from it isn't part of this ask.

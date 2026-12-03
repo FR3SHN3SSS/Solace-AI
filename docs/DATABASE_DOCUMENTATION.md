@@ -1,5 +1,7 @@
 # Solace — Database Documentation
 
+> **Status (2026-12-01): reference snapshot, not live truth.** Written Aug-Sep 2026 and verified against code at that time, before most of the Lovable removal. Where this disagrees with the code, the code wins. Known stale areas: Lovable OAuth / MCP / error-reporting descriptions (removed or scheduled for removal), the Supabase project ref (now `tplejimvmqwiotvdvzvj`), and any claim that generated Supabase types are current (46 `as never` casts exist). Refresh a section only when a task changes that subsystem; see `docs/ARCHITECTURE.md` for the maintained current-state summary.
+
 This document describes the **current, as-built** database implementation, verified directly against `supabase/migrations/*.sql` (the actual DDL) and `src/integrations/supabase/types.ts` (the generated client types), not against any external design document. **No `DATABASE_SCHEMA.md` exists anywhere in this repository** — it was searched for and not found, so there is nothing to reconcile against; everything below is derived solely from the migration files and cross-checked against the generated types and the application code that queries the database. Where something could not be verified from the repository (e.g. dashboard-only Supabase project settings), it is marked **UNKNOWN** rather than assumed.
 
 No files were modified to produce this document.
@@ -8,11 +10,11 @@ No files were modified to produce this document.
 
 ## 1. Database Technology and Configuration
 
-- **Engine**: PostgreSQL, hosted on **Supabase Cloud** (not self-hosted, not a local Supabase CLI stack — `supabase/config.toml` contains only `project_id = "lkwvsqkgaoxchalhctci"`, no local `[db]`/`[auth]`/`[api]` blocks, no `supabase/seed.sql`).
+- **Engine**: PostgreSQL, hosted on **Supabase Cloud** (not self-hosted, not a local Supabase CLI stack — `supabase/config.toml` contains only `project_id = "tplejimvmqwiotvdvzvj"`, no local `[db]`/`[auth]`/`[api]` blocks, no `supabase/seed.sql`).
 - **Extensions enabled**: `vector` (pgvector), enabled via `CREATE EXTENSION IF NOT EXISTS vector;` in migration `20260716193926_...sql`, required for the `memories.embedding` column and its HNSW index.
 - **Migration tooling**: standard Supabase CLI migration files under `supabase/migrations/`, named `<timestamp>_<uuid>.sql`. 7 migration files exist (see §20).
 - **Client library**: `@supabase/supabase-js` v2 (per `package.json`), instantiated in three places (browser client, server client, MCP-tool client — see §21).
-- **Generated types**: `src/integrations/supabase/types.ts` (977 lines) — **verified to be fully up to date**: every one of the 15 tables and all 11 RPC-callable functions present in the migrations are correctly and completely typed here, including foreign-key relationships, enum types, and function argument/return shapes (verified column-by-column against the migration DDL — see §22 for why this matters against a common assumption in earlier codebase notes).
+- **Generated types**: `src/integrations/supabase/types.ts` (977 lines) — **was verified up to date when this was written (Aug 2026); the Oct 2026 audit found 46 `as never` casts attributed to stale types, so regenerate them (DEVELOPMENT_PLAN Phase 0)**: every one of the 15 tables and all 11 RPC-callable functions present in the migrations are correctly and completely typed here, including foreign-key relationships, enum types, and function argument/return shapes (verified column-by-column against the migration DDL — see §22 for why this matters against a common assumption in earlier codebase notes).
 - **Connection credentials**: `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` (server + client, `.env`), consumed by `src/integrations/supabase/{client.ts, client.server.ts, auth-middleware.ts}`. No service-role key is present in the committed `.env`; `service_role` grants exist in the schema (see §17) but nothing in the current application code authenticates as `service_role` — every table grant to `service_role` is present in the DDL but **unused by the app** as far as this repository shows (UNKNOWN whether Supabase Cloud dashboard tooling or an external process uses it).
 
 ---
@@ -782,7 +784,7 @@ All 11 non-trigger functions above are present with matching argument/return sha
 
 ## 9. Supabase Configuration
 
-- `supabase/config.toml` contains only `project_id = "lkwvsqkgaoxchalhctci"` — no local `[auth]`, `[api]`, `[db]`, `[storage]`, or `[edge_functions]` blocks are defined in-repo, meaning **all such settings live on the Supabase Cloud dashboard and are UNKNOWN from the repository alone** (e.g. email templates, OAuth provider configuration, JWT expiry, rate limits).
+- `supabase/config.toml` contains only `project_id = "tplejimvmqwiotvdvzvj"` — no local `[auth]`, `[api]`, `[db]`, `[storage]`, or `[edge_functions]` blocks are defined in-repo, meaning **all such settings live on the Supabase Cloud dashboard and are UNKNOWN from the repository alone** (e.g. email templates, OAuth provider configuration, JWT expiry, rate limits).
 - No `supabase/seed.sql` file exists.
 - No Supabase Edge Functions exist in this repository (`supabase/functions/` is absent) — all server-side logic beyond SQL functions/triggers lives in the TanStack Start server (`src/features/*/functions.ts`), not in Supabase Edge Functions.
 - API keys used by the app (`.env`): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (server), `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (client build-time), `VITE_SUPABASE_PROJECT_ID` (used by `src/lib/mcp/index.ts` to build the OAuth issuer URL). The client code (`src/integrations/supabase/client.ts`) has explicit handling for both the new `sb_publishable_`/`sb_secret_` opaque key format and the legacy JWT-format key.

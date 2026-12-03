@@ -1,3 +1,5 @@
+> **ARCHIVED 2026-12-01.** Described an advisor-only workflow where Praktan applied every change by hand. Superseded by `CLAUDE.md` (Claude edits files; Praktan alone commits). History only.
+
 # Solace-AI Development Workflow
 
 ## Purpose
