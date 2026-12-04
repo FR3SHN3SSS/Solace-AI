@@ -2,6 +2,12 @@
 
 One entry per real decision. Format: date, decision, reason, alternatives rejected. Newest first. If a decision is reversed, add a new entry that supersedes the old one; never edit history.
 
+## 2026-12-04 — Archive REPOSITORY_AUDIT.md; Phase 0 merge landed
+
+- **Decision:** `docs/REPOSITORY_AUDIT.md` moved to `docs/archive/` with an ARCHIVED banner. `refactor/remove-lovable` was fast-forward merged into `main` (`4716195`).
+- **Reason:** The audit only existed to drive the Lovable removal, which is finished and merged. Keeping it in `docs/` would present a completed migration spec as live.
+- **Alternatives rejected:** Deleting it (it records why the Gemini-direct, Supabase-native-OAuth, and drop-MCP choices were made). Keeping it live (misleading).
+
 ## 2026-12-03 — npm is the package manager; error reporting is console-only
 
 - **Decision:** `package-lock.json` is the only lockfile; `bun.lock` and `bunfig.toml` are deleted. The root error boundary logs with `console.error`; Lovable's reporter hook is removed with no replacement service.

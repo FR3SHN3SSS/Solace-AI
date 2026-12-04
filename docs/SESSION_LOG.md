@@ -2,6 +2,13 @@
 
 One dated entry per working session, newest first. Keep entries short: task, outcome, verification, next step. This is the memory Claude sessions don't have.
 
+## 2026-12-04 — Merge to main; archive the Lovable audit
+
+- **Task:** DEVELOPMENT_PLAN Phase 0, merge and doc cleanup.
+- **Outcome:** Praktan committed the plan/log docs (`4716195`) and fast-forwarded `main` to the branch, then pushed. `main`, `origin/main`, `origin/HEAD` and `refactor/remove-lovable` are all at `4716195`. Moved `docs/REPOSITORY_AUDIT.md` to `docs/archive/` with an ARCHIVED banner; updated `CLAUDE.md` §9, `ARCHITECTURE.md` path, plan boxes, `DECISIONS.md`.
+- **Verification:** Praktan's `git log --oneline -3` and `git status` (up to date with `origin/main`, clean). Docs-only change this session; no code run.
+- **Next:** Confirm all 7 migrations on `tplejimvmqwiotvdvzvj` (`npx supabase login`, `npx supabase migration list`), then regenerate types and remove the 46 `as never` casts.
+
 ## 2026-12-03 — Remove Lovable code, packages, and config
 
 - **Task:** DEVELOPMENT_PLAN Phase 0, "Remove remaining Lovable remnants" plus the package-manager decision.

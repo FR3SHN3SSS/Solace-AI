@@ -80,5 +80,4 @@ If code and docs disagree, say so in the report. Never let docs silently drift.
 
 - **Live (keep current, update in the same task as code changes):** `docs/DEVELOPMENT_PLAN.md`, `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, `docs/SESSION_LOG.md`, `docs/SESSION_TEMPLATE.md`.
 - **Reference snapshots (verified against code in Aug-Sep 2026; code wins on any disagreement):** `docs/AI_FLOW.md`, `docs/DATA_FLOW.md`, `docs/DATABASE_DOCUMENTATION.md`, `docs/DEPENDENCY_GRAPH.md`, `docs/PROJECT_STRUCTURE.md`. Refresh a section only when a task changes that subsystem.
-- **Active until Phase 0 merges, then archive:** `docs/REPOSITORY_AUDIT.md` (the Lovable-removal spec).
-- **Archive (history only, never a source of truth):** everything in `docs/archive/`, including the old PRD, feature specs, prompt library, and gap analysis.
+- **Archive (history only, never a source of truth):** everything in `docs/archive/`, including the old PRD, feature specs, prompt library, gap analysis, and the Lovable-removal spec (`REPOSITORY_AUDIT.md`).

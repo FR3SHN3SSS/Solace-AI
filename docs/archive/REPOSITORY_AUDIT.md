@@ -1,6 +1,6 @@
 # Solace: Remove Lovable, Self-Host — Updated Repository Audit + Migration Plan
 
-> **Status (2026-12-01): still active as the Lovable-removal spec until Phase 0 is merged; then move to `docs/archive/`.** Its decisions table cites the old Supabase ref `lkwvsqkgaoxchalhctci` (historical). The live ref is `tplejimvmqwiotvdvzvj` (see `supabase/config.toml`).
+> **Status (2026-12-04): ARCHIVED. History only.** This was the Lovable-removal spec; the work merged to `main` on 2026-12-04 (`fff2ae2`, `4716195`). Its decisions table cites the old Supabase ref `lkwvsqkgaoxchalhctci` (historical). The live ref is `tplejimvmqwiotvdvzvj` (see `supabase/config.toml`).
 
 ## Context
 

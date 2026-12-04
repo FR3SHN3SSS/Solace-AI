@@ -29,7 +29,7 @@ Database: 7 migrations (July 2026). Embeddings live in a `vector(3072)` column o
 - No rate limiting; extraction failures are silent; each coach message can trigger up to 4 Gemini calls plus embeddings.
 - Stale generated Supabase types (46 `as never` casts). 27 direct `supabase.from()` calls across 10 routes bypass the services layer.
 - No tests, no CI, no deployment. Live path never tested with real keys.
-- Lovable code and dependencies are removed from `src/`, `package.json`, the lockfile, and config (2026-12-03). Remaining mentions are only in historical docs (`docs/REPOSITORY_AUDIT.md`, the reference snapshots, `docs/archive/`).
+- Lovable code and dependencies are removed from `src/`, `package.json`, the lockfile, and config (2026-12-03). Remaining mentions are only in historical docs (`docs/archive/REPOSITORY_AUDIT.md`, the reference snapshots, `docs/archive/`).
 - Dependency vulnerabilities: `npm audit` shows 22 (7 critical, 6 high) as of 2026-12-03, down from 34. Runtime-relevant ones are in `@tanstack/react-start` and `zod`; see DEVELOPMENT_PLAN Phase 0.
 - `supabaseAdmin` (service-role client, `src/integrations/supabase/client.server.ts`) exists but nothing uses it yet; `SUPABASE_SERVICE_ROLE_KEY` is not in `.env`. Needed for deleting the auth user.
 - Reference snapshots in `docs/` (`AI_FLOW`, `DATA_FLOW`, `DATABASE_DOCUMENTATION`, `DEPENDENCY_GRAPH`, `PROJECT_STRUCTURE`) predate the Lovable removal; code wins on any disagreement.
