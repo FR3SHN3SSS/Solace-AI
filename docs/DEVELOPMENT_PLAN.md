@@ -6,14 +6,15 @@ Rules: one task per session, one commit per task. Update this file in the same t
 
 ## Phase 0 — Repo hygiene (Week 1)
 
-- [ ] Commit the 2026-12-01 docs triage and workflow change (`CLAUDE.md`, `docs/`, `.gitignore`). Suggested: `docs: adopt v2 workflow and triage legacy docs`
-- [ ] Review and commit the uncommitted Mac work (plain `vite.config.ts` from Sep 2026, October build work). Suggested commit: `fix(vite): remove orphaned Lovable mcpPlugin from vite.config.ts`
-- [ ] Remove remaining Lovable remnants (audit 2026-12-01): `@lovable.dev/cloud-auth-js`, `mcp-js`, `vite-tanstack-config` in package.json; unused `ai`, `@ai-sdk/react`, `@ai-sdk/openai-compatible` (confirm no imports first); `src/lib/lovable-error-reporting.ts` and its call in `src/routes/__root.tsx`; "Connect Supabase in Lovable Cloud" strings in `client.ts`, `client.server.ts`, `auth-middleware.ts`; Lovable entries in `bunfig.toml`; `.lovable/` line in `.gitignore`; stale lockfile entries. `AGENTS.md` is gitignored and untracked, so edit it locally (no commit effect). Design first, per project rules.
-- [ ] Pick one package manager: both `bun.lock` and `package-lock.json` exist. Plan assumes bun; delete the other lockfile once confirmed.
+- [x] Commit the 2026-12-01 docs triage and workflow change (`CLAUDE.md`, `docs/`, `.gitignore`). Suggested: `docs: adopt v2 workflow and triage legacy docs`
+- [x] Review and commit the uncommitted Mac work (plain `vite.config.ts` from Sep 2026, October build work). Suggested commit: `fix(vite): remove orphaned Lovable mcpPlugin from vite.config.ts`
+- [ ] **Implemented 2026-12-03, awaiting review and commit.** Remove remaining Lovable remnants (audit 2026-12-01): `@lovable.dev/cloud-auth-js`, `mcp-js`, `vite-tanstack-config` in package.json; unused `ai`, `@ai-sdk/react`, `@ai-sdk/openai-compatible` (confirm no imports first); `src/lib/lovable-error-reporting.ts` and its call in `src/routes/__root.tsx`; "Connect Supabase in Lovable Cloud" strings in `client.ts`, `client.server.ts`, `auth-middleware.ts`; Lovable entries in `bunfig.toml`; `.lovable/` line in `.gitignore`; stale lockfile entries. `AGENTS.md` is gitignored and untracked, so edit it locally (no commit effect). Design first, per project rules.
+- [ ] **Decided 2026-12-03: npm.** `bun.lock` and `bunfig.toml` are deleted in the Lovable-remnants change; `package-lock.json` is the only lockfile. Check this box with that commit.
 - [ ] After Phase 0 merges, move `docs/REPOSITORY_AUDIT.md` to `docs/archive/`.
 - [ ] Merge `refactor/remove-lovable` into `main`. Confirm GitHub main matches the Mac.
 - [ ] Confirm the Supabase project ref in `supabase/config.toml` (`tplejimvmqwiotvdvzvj`) is the live project and that all 7 migrations are applied to it. Fix stale docs that cite the old ref.
 - [ ] Regenerate Supabase types with the CLI; remove the 46 `as never` casts that stale types caused.
+- [ ] Dependency security update (separate task, design first). `npm audit` reports 22 vulnerabilities (7 critical, 6 high); it was 34 (9 critical) before the Lovable removal. Runtime-relevant: the `@tanstack/react-start` chain (reflected XSS in server-function responses, `seroval` memory-exhaustion DoS) and `zod` (high; the fix is a major bump). The rest is dev tooling or Windows-specific (vite dev server, eslint plugins, browserslist, esbuild, cross-spawn). Try plain `npm audit fix` first and review the diff; never `--force`. Re-run build and a click-through after.
 
 ## Phase 1 — Fix the three blockers (Week 1)
 

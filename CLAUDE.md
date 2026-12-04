@@ -24,7 +24,7 @@ Core loop: **Learn → Detect → Intervene → Log outcome.** Every feature mus
 2. **Plan before code.** State the objective, current implementation (exact files/functions), proposed change, files to touch, and risks. Wait for Praktan's approval only for architectural, schema, security-sensitive, or new-dependency changes; otherwise give the plan briefly and proceed.
 3. **One task = one session = one commit.** Keep changes small, focused, testable, reversible, explainable. If the diff would be hard to review, split the task.
 4. **Implement the task's scope, and nothing else.** Edit the files directly. Preserve existing behavior unless the task explicitly changes it.
-5. **Verify.** Run typecheck (`npx tsc --noEmit`; there is no `typecheck` script yet), lint (`bun run lint`), and build (`bun run build`). Run feature-specific checks. Report exactly what was run and the result. A task without verification evidence is not done.
+5. **Verify.** Run typecheck (`npx tsc --noEmit`; there is no `typecheck` script yet), lint (`npm run lint`), and build (`npm run build`). Run feature-specific checks. Report exactly what was run and the result. A task without verification evidence is not done.
 6. **Report in the standard format** (§4) and update the docs (§5) in the same task.
 7. **Hand off.** Praktan reviews the diff, runs the app, clicks through the changed flow, then stages and commits. The report always includes a suggested commit message and the `git status --short` output, so he can see exactly what to stage.
 

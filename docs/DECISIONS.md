@@ -2,6 +2,12 @@
 
 One entry per real decision. Format: date, decision, reason, alternatives rejected. Newest first. If a decision is reversed, add a new entry that supersedes the old one; never edit history.
 
+## 2026-12-03 — npm is the package manager; error reporting is console-only
+
+- **Decision:** `package-lock.json` is the only lockfile; `bun.lock` and `bunfig.toml` are deleted. The root error boundary logs with `console.error`; Lovable's reporter hook is removed with no replacement service.
+- **Reason:** Praktan runs npm, `package-lock.json` is newer (Sep) than `bun.lock` (Jul), and `bunfig.toml` was mostly a Lovable package allowlist. The Lovable reporter only worked inside Lovable's editor, so it did nothing in this app.
+- **Alternatives rejected:** Keeping bun (not used day to day). Adding Sentry now (cost and setup before there are users; can be added later without touching this change).
+
 ## 2026-12-01 — Claude edits files and docs directly; Praktan alone commits
 
 - **Decision:** Claude edits source, config, migrations, and docs directly. Praktan alone stages, commits, pushes, and merges, and every task ends with a report covering what changed, why, verification, and a suggested commit message. Plan approval is needed only for architectural, schema, security-sensitive, or new-dependency changes.

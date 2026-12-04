@@ -2,6 +2,13 @@
 
 One dated entry per working session, newest first. Keep entries short: task, outcome, verification, next step. This is the memory Claude sessions don't have.
 
+## 2026-12-03 — Remove Lovable code, packages, and config
+
+- **Task:** DEVELOPMENT_PLAN Phase 0, "Remove remaining Lovable remnants" plus the package-manager decision.
+- **Outcome:** Deleted `src/lib/lovable-error-reporting.ts`, `bun.lock`, `bunfig.toml`, local `AGENTS.md`. Root error boundary now uses `console.error`. Supabase env errors point to `.env`. Removed 6 unused packages (3 `@lovable.dev/*`, `ai`, `@ai-sdk/react`, `@ai-sdk/openai-compatible`) and regenerated `package-lock.json` (`npm install --package-lock-only`, `node_modules` untouched). Removed `.lovable/` from `.gitignore`. Docs switched from bun to npm.
+- **Verification:** `npx tsc --noEmit` clean; `eslint` 0 errors, 6 pre-existing warnings; no `ai`/`@ai-sdk`/`@lovable.dev` imports anywhere in `src/`; no Lovable references outside docs. Praktan ran `npm install` on the Mac: removed 131 packages (matches the lockfile diff). `npm audit` went from 34 to 22 vulnerabilities (critical 9 to 7); the remainder is tracked in DEVELOPMENT_PLAN Phase 0. `npm run build` and `npm run dev` not run by Claude (Mac `node_modules`); left for Praktan.
+- **Next:** Praktan runs the checks and commits; then merge `refactor/remove-lovable` into `main`, confirm Supabase migrations, regenerate types.
+
 ## 2026-12-01 — Audit, workflow change, and docs triage
 
 - **Task:** Read-only repo audit, then adopt the new workflow (Claude edits; Praktan commits) and triage legacy docs.
